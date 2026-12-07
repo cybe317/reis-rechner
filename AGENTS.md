@@ -21,6 +21,8 @@ Projekt: **Reisrechner** – mobile Web-App. Spezifikation: [`docs/SPEC.md`](doc
 
 - `public/` – alle App-Dateien. **Nur dieser Ordner wird später veröffentlicht.**
 - `docs/` – Spezifikation und Übergabe-Notizen (wird nicht veröffentlicht).
+- `tests/` – Testseite `tests.html` mit allen Testfällen aus SPEC g) (wird nicht veröffentlicht).
+  Muss nach jeder Änderung an Daten oder Logik vollständig grün sein.
 
 ## Rollen
 

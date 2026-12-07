@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reisrechner – Tests</title>
+  <style>
+    body { font: 15px/1.4 -apple-system, sans-serif; margin: 16px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .ok { background: #dff5df; }
+    .fehler { background: #fadada; }
+    #zusammenfassung { font-weight: 700; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Testfälle aus docs/SPEC.md g)</h1>
+  <p id="zusammenfassung"></p>
+  <table>
+    <thead><tr><th>#</th><th>Anfrage</th><th>Erwartet</th><th>Ergebnis</th></tr></thead>
+    <tbody id="zeilen"></tbody>
+  </table>
+
+  <script src="../public/rezeptdaten.js"></script>
+  <script src="../public/rechner.js"></script>
+  <script>
+    const KLEIN = "Diese Menge ist zu klein. Gib mindestens 7 g gekochten Reis ein.";
+    const testfaelle = [
+      { nr: 1,  sorte: "basmati", modus: "gramm", eingabe: "500", reis: 200, wasser: 300 },
+      { nr: 2,  sorte: "jasmin", modus: "portionen", portionsArt: "beilage", eingabe: "3", reis: 210, wasser: 290 },
+      { nr: 3,  sorte: "sushi", modus: "portionen", portionsArt: "hauptgericht", eingabe: "2", reis: 240, wasser: 290 },
+      { nr: 4,  sorte: "basmati", modus: "portionen", portionsArt: "beilage", eingabe: "0,5", reis: 35, wasser: 50,
+                ueberschrift: "Basmati · 0,5 Portionen Beilage" },
+      { nr: 5,  sorte: "sushi", modus: "portionen", portionsArt: "hauptgericht", eingabe: "1,5", reis: 180, wasser: 220 },
+      { nr: 6,  sorte: "jasmin", modus: "gramm", eingabe: "350,5", reis: 150, wasser: 210,
+                ueberschrift: "Jasmin · 350,5 g gekochter Reis" },
+      { nr: 7,  sorte: "jasmin", modus: "gramm", eingabe: "350.5", reis: 150, wasser: 210,
+                ueberschrift: "Jasmin · 350,5 g gekochter Reis" },
+      { nr: 8,  sorte: "basmati", modus: "gramm", eingabe: "18,75", reis: 10, wasser: 20 },
+      { nr: 9,  sorte: "basmati", modus: "gramm", eingabe: "", hinweis: "Bitte gib eine Menge ein." },
+      { nr: 10, sorte: "jasmin", modus: "gramm", eingabe: "abc", hinweis: "Bitte gib eine Zahl ein, z. B. 250 oder 1,5." },
+      { nr: 11, sorte: "sushi", modus: "gramm", eingabe: "-200", hinweis: "Bitte gib eine Menge größer als 0 ein." },
+      { nr: 12, sorte: "basmati", modus: "portionen", portionsArt: "beilage", eingabe: "0", hinweis: "Bitte gib eine Menge größer als 0 ein." },
+      { nr: 13, sorte: "basmati", modus: "gramm", eingabe: "5", hinweis: KLEIN },
+      { nr: 14, sorte: "sushi", modus: "gramm", eingabe: "6", reis: 5, wasser: 10 },
+      { nr: 15, sorte: "jasmin", modus: "portionen", portionsArt: "hauptgericht", eingabe: "1,3",
+                hinweis: "Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5." },
+    ];
+
+    function beschreibe(ergebnis) {
+      if (ergebnis.hinweis) return `Hinweis: ${ergebnis.hinweis}`;
+      return `${ergebnis.reisGramm} g Reis, ${ergebnis.wasserMilliliter} ml Wasser – „${ergebnis.ueberschrift}“`;
+    }
+
+    function pruefe(fall, ergebnis) {
+      if (fall.hinweis) return ergebnis.hinweis === fall.hinweis;
+      return !ergebnis.hinweis
+        && ergebnis.reisGramm === fall.reis
+        && ergebnis.wasserMilliliter === fall.wasser
+        && (!fall.ueberschrift || ergebnis.ueberschrift === fall.ueberschrift)
+        && ergebnis.schritte.length > 0;
+    }
+
+    const zeilen = document.getElementById("zeilen");
+    let bestanden = 0;
+    for (const fall of testfaelle) {
+      const ergebnis = berechneRezept({
+        sorte: fall.sorte, modus: fall.modus, portionsArt: fall.portionsArt ?? "beilage", eingabe: fall.eingabe,
+      });
+      const ok = pruefe(fall, ergebnis);
+      if (ok) bestanden++;
+      const erwartet = fall.hinweis
+        ? `Hinweis: ${fall.hinweis}`
+        : `${fall.reis} g Reis, ${fall.wasser} ml Wasser${fall.ueberschrift ? ` – „${fall.ueberschrift}“` : ""}`;
+      const zeile = document.createElement("tr");
+      zeile.className = ok ? "ok" : "fehler";
+      [fall.nr,
+       `${fall.sorte}, ${fall.modus}${fall.modus === "portionen" ? ` (${fall.portionsArt})` : ""}, „${fall.eingabe}“`,
+       erwartet, beschreibe(ergebnis)].forEach((text) => {
+        const zelle = document.createElement("td");
+        zelle.textContent = text;
+        zeile.append(zelle);
+      });
+      zeilen.append(zeile);
+    }
+    const zusammenfassung = document.getElementById("zusammenfassung");
+    zusammenfassung.textContent = `${bestanden} von ${testfaelle.length} Tests bestanden`;
+    zusammenfassung.dataset.bestanden = String(bestanden === testfaelle.length);
+  </script>
+</body>
+</html>
