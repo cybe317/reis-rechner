@@ -250,7 +250,7 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 30 | Basmati | Portionen, Hauptgericht| `50,5`   | Hinweis „… höchstens 50 Portionen eingeben.“ |
 | 31 | Sushi   | Portionen, Hauptgericht| `2`, Reisessig | Würzung: 48 ml Reisessig, 17 g Zucker, 5 g Salz |
 | 32 | Sushi   | Portionen, Hauptgericht| `2`, Weinessig | Würzung: 36 ml Weinessig, 19 g Zucker, 5 g Salz |
-| 33 | Sushi   | Gramm                  | `6`, Reisessig | 5 g Reis → Kleinmenge: Würzung für 50 g: 10 ml Reisessig, 4 g Zucker, 1 g Salz; „… davon etwa 10 % verwenden.“ |
+| 33 | Sushi   | Gramm                  | `6`, Reisessig | 5 g Reis → 1 ml Reisessig (exakt 1,0), 1 Prise Zucker (0,35 g), 1 Prise Salz (0,1 g) |
 | 34 | Basmati | Gramm                  | `500`    | keine Würzung |
 | 35 | Jasmin  | Gramm                  | `500`    | Kurzüberblick ohne „Einweichen“: Aufkochen, Garen 12 min, Ruhen 10 min; Schritte ohne Einweichen |
 | 36 | Jasmin  | Gramm                  | `-1a`    | Hinweis „Bitte gib eine Zahl ein …“ |
@@ -261,9 +261,9 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 41 | Sushi   | Gramm                  | 310 × `9` + `.000` | Hinweis „… höchstens zwei Nachkommastellen ein.“ |
 | 42 | Basmati | Gramm                  | `18,74`  | 5 g Reis, 10 ml Wasser (knapp unter der Grenze aus Test 8) |
 | 43 | Basmati | Gramm                  | `18,76`  | 10 g Reis, 20 ml Wasser |
-| 44 | Sushi   | Gramm                  | `110`, Reisessig | 50 g Reis, 60 ml Wasser; Würzung 10 ml / 4 g / 1 g, **kein** Kleinmengen-Hinweis (genau an der Schwelle; Zucker 3,5 → 4) |
-| 45 | Sushi   | Gramm                  | `99`, Reisessig | 45 g Reis, 50 ml Wasser; Würzung für 50 g (10 ml / 4 g / 1 g), „… davon etwa 90 % verwenden.“ |
-| 46 | Sushi   | Portionen, Beilage     | `0,5`, Weinessig | 35 g Reis, 40 ml Wasser; Würzung für 50 g: 8 ml Weinessig, 4 g Zucker, 1 g Salz, „… etwa 70 % …“ |
+| 44 | Sushi   | Gramm                  | `110`, Reisessig | 50 g Reis, 60 ml Wasser; 10 ml Reisessig, 4 g Zucker (3,5 → 4), 1 g Salz (exakt 1,0 → keine Prise) |
+| 45 | Sushi   | Gramm                  | `99`, Reisessig | 45 g Reis, 50 ml Wasser; 9 ml Reisessig, 3 g Zucker, 1 Prise Salz (0,9 g) |
+| 46 | Sushi   | Portionen, Beilage     | `0,5`, Weinessig | 35 g Reis, 40 ml Wasser; 5 ml Weinessig, 3 g Zucker, 1 Prise Salz (0,7 g) |
 | 47 | Jasmin  | Gramm                  | `5,74`   | Hinweis „… mindestens 5,75 g …“ |
 | 48 | Jasmin  | Gramm                  | `5,75`   | 5 g Reis, 10 ml Wasser |
 | 49 | Sushi   | Gramm                  | `5,49`   | Hinweis „… mindestens 5,5 g …“ |
@@ -271,11 +271,12 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 51 | Basmati | Portionen, Hauptgericht| `1.00`   | 120 g Reis, 180 ml Wasser; Kopf „1 Portion Hauptgericht“ |
 | 52 | Basmati | Portionen, Hauptgericht| `1.000`  | Hinweis „… höchstens zwei Nachkommastellen ein.“ |
 | 53 | Sushi   | Portionen, Hauptgericht| `2`      | Schritte vollständig: Waschen, Einweichen, Aufkochen, Hitze reduzieren, Deckel, Garen, Ruhen, Servieren |
+| 54 | Sushi   | Gramm                  | `6`, Weinessig | 5 g Reis → 1 Spritzer Weinessig (0,75 ml), 1 Prise Zucker, 1 Prise Salz |
 
 Abdeckung: alle drei Sorten ✔ · beide Eingabemodi ✔ · halbe Portion (4, 19, 46) ✔ ·
 Dezimalkomma (5, 6, 8, 23) ✔ · leere Eingabe (9) ✔ · ungültige Eingabe (10–12, 15, 17, 18, 24, 25, 36–41, 52) ✔ ·
 positive Eingabe rundet auf 0 g (13, 22, 47, 49) und Gegenprobe (23, 48, 50) ✔ ·
-Obergrenzen und Überlauf (26–30, 40, 41) ✔ · Würzung inkl. Kleinmenge (31–34, 44–46) ✔.
+Obergrenzen und Überlauf (26–30, 40, 41) ✔ · Würzung inkl. Prise/Spritzer (31–34, 44–46, 54) ✔.
 
 ### Konfigurationstests (Rezeptdaten in der Testseite vorübergehend geändert)
 
@@ -337,15 +338,16 @@ Kacheltexte stehen im Datenobjekt.
 
 Nur bei Sorte Sushi, **unter der Anleitung**. Auswahl **Reisessig** (Standard) oder
 **Weinessig** (heller Weißweinessig). Mengen werden aus dem *gerundeten* Trockenreis
-berechnet und auf ganze ml bzw. g gerundet (kaufmännisch); kleinster angezeigter Wert ist 1.
+berechnet und auf ganze ml bzw. g gerundet (kaufmännisch).
 
-**Kleinmengen:** Unter **50 g trockenem Reis** *(Startwert, `mindestReisGramm`)*
-werden die Würzmengen für 50 g berechnet, und darüber steht:
-„Kleine Menge: Würzung für 50 g Reis anrühren und davon etwa {anteil} % verwenden.“
-`{anteil}` = Reis ÷ 50 g, kaufmännisch auf 10 % gerundet (35 g → 70 %, 5 g → 10 %).
-So bleibt das Verhältnis von Salz und Zucker zum Reis stimmig, und es wird keine
-unpraktisch kleine Menge erwärmt. Die Schwelle ist ein Startwert und sollte in der
-Küche geprüft werden.
+**Kleinmengen (Entscheidung des Nutzers):** Die Würzung wird immer **exakt für die
+tatsächliche Reismenge** berechnet. Ist die exakte Menge einer Zutat **kleiner als 1**,
+wird statt einer Zahl angezeigt:
+- bei g (Zucker, Salz): **„1 Prise“**
+- bei ml (Essig): **„1 Spritzer“**
+
+Genau 1,0 g bzw. 1,0 ml wird als „1 g“ bzw. „1 ml“ angezeigt. Die Wörter stehen im
+Datenobjekt (`kleinmengenEinheiten`).
 
 Die Essig-Zutat trägt immer den Namen der gewählten Variante (eine Umbenennung
 im Datenobjekt wirkt auf Auswahl und Zutat gleichzeitig).

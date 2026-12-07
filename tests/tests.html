@@ -49,8 +49,6 @@
       kleinJasmin: "Diese Menge ist zu klein. Gib mindestens 5,75 g gekochten Reis ein.",
       kleinSushi: "Diese Menge ist zu klein. Gib mindestens 5,5 g gekochten Reis ein.",
     };
-    const kleinmenge = (anteil) =>
-      `Kleine Menge: Würzung für 50 g Reis anrühren und davon etwa ${anteil} % verwenden.`;
     const SCHRITTE_JASMIN = "Waschen|Aufkochen|Hitze reduzieren|Deckel|Garen|Ruhen|Servieren";
     const SCHRITTE_SUSHI = "Waschen|Einweichen|Aufkochen|Hitze reduzieren|Deckel|Garen|Ruhen|Servieren";
 
@@ -87,11 +85,11 @@
       [29, "basmati", "portionen", "h", "50", { reis: 6000, wasser: 9000 }],
       [30, "basmati", "portionen", "h", "50,5", { hinweis: H.maxPortionen }],
       [31, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "reisessig",
-        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz", kleinmenge: "" }],
+        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz" }],
       [32, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "weinessig",
-        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz", kleinmenge: "" }],
+        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz" }],
       [33, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "reisessig",
-        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(10) }],
+        wuerzung: "1 ml Reisessig, 1 Prise Zucker, 1 Prise Salz" }],
       [34, "basmati", "gramm", "", "500", { reis: 200, wasser: 300, wuerzung: "" }],
       [35, "jasmin", "gramm", "", "500", { reis: 215, wasser: 300, schritte: SCHRITTE_JASMIN,
         ueberblick: "Aufkochen hohe Hitze ohne Deckel | Garen 12 min kleinste Stufe Deckel drauf | Ruhen 10 min vom Herd Deckel zu lassen" }],
@@ -104,11 +102,11 @@
       [42, "basmati", "gramm", "", "18,74", { reis: 5, wasser: 10 }],
       [43, "basmati", "gramm", "", "18,76", { reis: 10, wasser: 20 }],
       [44, "sushi", "gramm", "", "110", { reis: 50, wasser: 60, essig: "reisessig",
-        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: "" }],
+        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz" }],
       [45, "sushi", "gramm", "", "99", { reis: 45, wasser: 50, essig: "reisessig",
-        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(90) }],
+        wuerzung: "9 ml Reisessig, 3 g Zucker, 1 Prise Salz" }],
       [46, "sushi", "portionen", "b", "0,5", { reis: 35, wasser: 40, essig: "weinessig",
-        wuerzung: "8 ml Weinessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(70) }],
+        wuerzung: "5 ml Weinessig, 3 g Zucker, 1 Prise Salz" }],
       [47, "jasmin", "gramm", "", "5,74", { hinweis: H.kleinJasmin }],
       [48, "jasmin", "gramm", "", "5,75", { reis: 5, wasser: 10 }],
       [49, "sushi", "gramm", "", "5,49", { hinweis: H.kleinSushi }],
@@ -116,6 +114,8 @@
       [51, "basmati", "portionen", "h", "1.00", { reis: 120, wasser: 180, kopf: "Basmati · 1 Portion Hauptgericht" }],
       [52, "basmati", "portionen", "h", "1.000", { hinweis: H.nachkomma }],
       [53, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, schritte: SCHRITTE_SUSHI }],
+      [54, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "weinessig",
+        wuerzung: "1 Spritzer Weinessig, 1 Prise Zucker, 1 Prise Salz" }],
     ];
 
     const ARTEN = { b: "beilage", h: "hauptgericht" };
@@ -137,7 +137,6 @@
       if (ergebnis.hinweis) return `Hinweis: ${ergebnis.hinweis}`;
       return `${ergebnis.reisGramm} g / ${ergebnis.wasserMilliliter} ml – „${ergebnis.ueberschrift}“`
         + ` – Würzung: ${wuerzungText(ergebnis) || "keine"}`
-        + (ergebnis.wuerzung?.kleinmengenHinweis ? ` (${ergebnis.wuerzung.kleinmengenHinweis})` : "")
         + ` – Schritte: ${schrittTitel(ergebnis)}`
         + ` – Überblick: ${ueberblickText(ergebnis)}`;
     }
@@ -149,7 +148,6 @@
         && ergebnis.wasserMilliliter === erwartet.wasser
         && (erwartet.kopf === undefined || ergebnis.ueberschrift === erwartet.kopf)
         && (erwartet.wuerzung === undefined || wuerzungText(ergebnis) === erwartet.wuerzung)
-        && (erwartet.kleinmenge === undefined || ergebnis.wuerzung.kleinmengenHinweis === erwartet.kleinmenge)
         && (erwartet.schritte === undefined || schrittTitel(ergebnis) === erwartet.schritte)
         && (erwartet.ueberblick === undefined || ueberblickText(ergebnis) === erwartet.ueberblick)
         && ergebnis.schritte.length > 0;

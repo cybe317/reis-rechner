@@ -79,9 +79,6 @@ function zutatenText(wuerzung) {
 
 // Nur die Mengen der Würzung; die Essig-Auswahl bleibt dabei im DOM (Fokus bleibt).
 function fuelleWuerzungsMengen(abschnitt, wuerzung) {
-  const kleinmenge = abschnitt.querySelector(".kleinmenge");
-  kleinmenge.textContent = wuerzung.kleinmengenHinweis;
-  kleinmenge.hidden = !wuerzung.kleinmengenHinweis;
   abschnitt.querySelector(".zutaten").replaceChildren(
     ...wuerzung.zutaten.map((zutat) => erzeugeMenge(zutat.name, zutat.menge, zutat.einheit))
   );

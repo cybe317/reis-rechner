@@ -220,14 +220,6 @@ legend, .feldbeschriftung {
 }
 
 .wuerzung .segmente { margin-bottom: 12px; }
-.kleinmenge {
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  background: var(--hinweis);
-  border: 1px solid var(--hinweis-linie);
-  border-radius: 10px;
-}
-.kleinmenge[hidden] { display: none; }
 .zutaten { grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
 .zutaten .wert { font-size: 1.5rem; }
 .wuerzung-anleitung { margin: 0; }

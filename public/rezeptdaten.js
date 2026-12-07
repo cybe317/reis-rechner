@@ -144,9 +144,8 @@ const REZEPTDATEN = {
       // Würzung pro 100 g trockenem Reis (Startwerte); erste Variante = Standard.
       // Zutat mit essig: true heißt wie die Variante.
       wuerzung: {
-        // Unter dieser Reismenge: Würzung für mindestReisGramm anrühren, anteilig verwenden
-        mindestReisGramm: 50,
-        kleinmengenText: "Kleine Menge: Würzung für {mindest} g Reis anrühren und davon etwa {anteil} % verwenden.",
+        // Exakte Menge unter 1 g bzw. 1 ml: statt einer Zahl "1 Prise" bzw. "1 Spritzer"
+        kleinmengenEinheiten: { g: "Prise", ml: "Spritzer" },
         anleitung:
           "Essig, Zucker und Salz in einem kleinen Topf erwärmen, bis sich alles gelöst hat (nicht kochen). Nach dem Ruhen über den heißen Reis träufeln und mit einem Spatel vorsichtig unterheben.",
         varianten: {

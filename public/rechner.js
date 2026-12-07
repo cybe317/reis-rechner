@@ -106,8 +106,8 @@ function erstelleUeberblick(sorte, werte) {
     }));
 }
 
-// Unter wuerzung.mindestReisGramm wird die Würzung für die Mindestmenge
-// berechnet und ein Anteil (auf 10 % gerundet) zum Verwenden genannt.
+// Würzmengen exakt aus dem gerundeten Trockenreis. Ist die exakte Menge
+// kleiner als 1 (g bzw. ml), wird "1 Prise" bzw. "1 Spritzer" angezeigt.
 function erstelleWuerzung(sorte, reisGramm, gewuenschteVariante) {
   const wuerzung = sorte.wuerzung;
   if (!wuerzung) return null;
@@ -116,23 +116,17 @@ function erstelleWuerzung(sorte, reisGramm, gewuenschteVariante) {
     ? gewuenschteVariante
     : Object.keys(varianten)[0];
   const variante = varianten[gewaehlt];
-  const istKleinmenge = reisGramm < wuerzung.mindestReisGramm;
-  const bezugsGramm = istKleinmenge ? wuerzung.mindestReisGramm : reisGramm;
-  const kleinmengenHinweis = istKleinmenge
-    ? fuelleVorlage(wuerzung.kleinmengenText, {
-        mindest: wuerzung.mindestReisGramm,
-        anteil: 10 * rundeBruch(reisGramm * 10, wuerzung.mindestReisGramm),
-      })
-    : "";
   return {
     varianten: Object.entries(varianten).map(([schluessel, eintrag]) => ({ schluessel, name: eintrag.name })),
     gewaehlt,
-    zutaten: variante.zutaten.map((zutat) => ({
-      name: zutat.essig ? variante.name : zutat.name,
-      einheit: zutat.einheit,
-      menge: Math.max(1, rundeBruch(bezugsGramm * alsHundertstel(zutat.proHundertGramm), 10000)),
-    })),
-    kleinmengenHinweis,
+    zutaten: variante.zutaten.map((zutat) => {
+      const name = zutat.essig ? variante.name : zutat.name;
+      const zehntausendstel = reisGramm * alsHundertstel(zutat.proHundertGramm);
+      if (zehntausendstel < 10000) {
+        return { name, menge: 1, einheit: wuerzung.kleinmengenEinheiten[zutat.einheit] };
+      }
+      return { name, menge: rundeBruch(zehntausendstel, 10000), einheit: zutat.einheit };
+    }),
     anleitung: wuerzung.anleitung,
   };
 }

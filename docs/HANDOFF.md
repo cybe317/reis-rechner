@@ -11,8 +11,9 @@ wartet auf Freigabe für Phase 2b
   Ganzzahlrechnung, Kopfzeile, Kontrast, aria-describedby, Bezeichner, Tests).
 - **Nutzerwünsche:** Kurzüberblick (SPEC j), Sushi-Würzung Reis-/Weinessig (SPEC k).
 - **Codex-Review 2 (zu `dd84f1c`):**
-  - R1 Würzung bei Kleinstmengen: unter 50 g Trockenreis Würzung für 50 g
-    anrühren und den genannten Anteil verwenden (SPEC k). Schwelle ist ein Startwert.
+  - R1 Würzung bei Kleinstmengen: zuerst als „Mischung für 50 g, davon x %“ gelöst,
+    danach auf Wunsch des Nutzers ersetzt: Würzung exakt für die Reismenge; exakte
+    Menge unter 1 → „1 Prise“ (g) bzw. „1 Spritzer“ (ml) (SPEC k).
   - R2 Ansagen: Rezeptbereich ohne `aria-live`; kurze Statusregion
     (`role="status"`); Essigwechsel ersetzt nur die Würzmengen, Auswahl und Fokus
     bleiben im DOM (SPEC l).
@@ -25,7 +26,7 @@ wartet auf Freigabe für Phase 2b
   - R7 O6 prüft jede Aktion einzeln (Delta 1) und Nicht-Änderungen (Delta 0); in SPEC g dokumentiert.
   - R8 Testbezeichner eingedeutscht.
   - Zusätzlich: Rand des Mengenfelds mit ≥ 3:1 Kontrast; Hinweis „ungewürzter Essig“ in SPEC k.
-- **Testergebnis:** 64 von 64 bestanden (53 Rechenfälle, 4 Konfigurationstests,
+- **Testergebnis:** 65 von 65 bestanden (54 Rechenfälle, 4 Konfigurationstests,
   7 Oberflächentests), lokal im Browser, 2026-12-07.
 
 ## Lokal starten
@@ -38,7 +39,7 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
 
 ## Offen
 
-- Startwerte (Wasser, Zeiten, Portionen, Würzung, Kleinmengen-Schwelle 50 g) in der Küche prüfen.
+- Startwerte (Wasser, Zeiten, Portionen, Würzung) in der Küche prüfen.
 - Phase 2b: PWA und Veröffentlichung – nur nach Freigabe. Hinweise aus Review 2:
   - Manifest-`start_url` und Service-Worker-Scope relativ zum veröffentlichten `public/`.
   - HTML, `rezeptdaten.js`, `rechner.js`, `app.js`, `style.css` als **eine** Cache-Version
