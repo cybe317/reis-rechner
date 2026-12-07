@@ -6,86 +6,293 @@
   <title>Reisrechner – Tests</title>
   <style>
     body { font: 15px/1.4 -apple-system, sans-serif; margin: 16px; }
-    table { border-collapse: collapse; width: 100%; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
     th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
     .ok { background: #dff5df; }
     .fehler { background: #fadada; }
     #zusammenfassung { font-weight: 700; font-size: 1.2rem; }
+    iframe { width: 375px; height: 700px; border: 1px solid #ccc; }
   </style>
 </head>
 <body>
   <h1>Testfälle aus docs/SPEC.md g)</h1>
-  <p id="zusammenfassung"></p>
+  <p id="zusammenfassung">Tests laufen …</p>
+  <h2>Rechenfälle</h2>
   <table>
     <thead><tr><th>#</th><th>Anfrage</th><th>Erwartet</th><th>Ergebnis</th></tr></thead>
-    <tbody id="zeilen"></tbody>
+    <tbody id="rechenzeilen"></tbody>
   </table>
+  <h2>Oberflächentests</h2>
+  <table>
+    <thead><tr><th>#</th><th>Ablauf</th><th>Abweichungen</th></tr></thead>
+    <tbody id="oberflaechenzeilen"></tbody>
+  </table>
+  <iframe id="app" src="../public/index.html" title="App unter Test"></iframe>
 
   <script src="../public/rezeptdaten.js"></script>
   <script src="../public/rechner.js"></script>
   <script>
-    const KLEIN = "Diese Menge ist zu klein. Gib mindestens 7 g gekochten Reis ein.";
-    const testfaelle = [
-      { nr: 1,  sorte: "basmati", modus: "gramm", eingabe: "500", reis: 200, wasser: 300 },
-      { nr: 2,  sorte: "jasmin", modus: "portionen", portionsArt: "beilage", eingabe: "3", reis: 210, wasser: 290 },
-      { nr: 3,  sorte: "sushi", modus: "portionen", portionsArt: "hauptgericht", eingabe: "2", reis: 240, wasser: 290 },
-      { nr: 4,  sorte: "basmati", modus: "portionen", portionsArt: "beilage", eingabe: "0,5", reis: 35, wasser: 50,
-                ueberschrift: "Basmati · 0,5 Portionen Beilage" },
-      { nr: 5,  sorte: "sushi", modus: "portionen", portionsArt: "hauptgericht", eingabe: "1,5", reis: 180, wasser: 220 },
-      { nr: 6,  sorte: "jasmin", modus: "gramm", eingabe: "350,5", reis: 150, wasser: 210,
-                ueberschrift: "Jasmin · 350,5 g gekochter Reis" },
-      { nr: 7,  sorte: "jasmin", modus: "gramm", eingabe: "350.5", reis: 150, wasser: 210,
-                ueberschrift: "Jasmin · 350,5 g gekochter Reis" },
-      { nr: 8,  sorte: "basmati", modus: "gramm", eingabe: "18,75", reis: 10, wasser: 20 },
-      { nr: 9,  sorte: "basmati", modus: "gramm", eingabe: "", hinweis: "Bitte gib eine Menge ein." },
-      { nr: 10, sorte: "jasmin", modus: "gramm", eingabe: "abc", hinweis: "Bitte gib eine Zahl ein, z. B. 250 oder 1,5." },
-      { nr: 11, sorte: "sushi", modus: "gramm", eingabe: "-200", hinweis: "Bitte gib eine Menge größer als 0 ein." },
-      { nr: 12, sorte: "basmati", modus: "portionen", portionsArt: "beilage", eingabe: "0", hinweis: "Bitte gib eine Menge größer als 0 ein." },
-      { nr: 13, sorte: "basmati", modus: "gramm", eingabe: "5", hinweis: KLEIN },
-      { nr: 14, sorte: "sushi", modus: "gramm", eingabe: "6", reis: 5, wasser: 10 },
-      { nr: 15, sorte: "jasmin", modus: "portionen", portionsArt: "hauptgericht", eingabe: "1,3",
-                hinweis: "Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5." },
+    const H = {
+      leer: "Bitte gib eine Menge ein.",
+      zahl: "Bitte gib eine Zahl ein, z. B. 250 oder 1,5.",
+      positiv: "Bitte gib eine Menge größer als 0 ein.",
+      nachkomma: "Bitte gib höchstens zwei Nachkommastellen ein.",
+      schritt: "Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5.",
+      maxGramm: "Das passt in keinen Topf. Bitte höchstens 10000 g gekochten Reis eingeben.",
+      maxPortionen: "Das passt in keinen Topf. Bitte höchstens 50 Portionen eingeben.",
+      klein7: "Diese Menge ist zu klein. Gib mindestens 7 g gekochten Reis ein.",
+      klein6: "Diese Menge ist zu klein. Gib mindestens 6 g gekochten Reis ein.",
+    };
+
+    // art: b = Beilage, h = Hauptgericht
+    const rechenfaelle = [
+      [1, "basmati", "gramm", "", "500", { reis: 200, wasser: 300 }],
+      [2, "jasmin", "portionen", "b", "3", { reis: 210, wasser: 290 }],
+      [3, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290 }],
+      [4, "basmati", "portionen", "b", "0,5", { reis: 35, wasser: 50, kopf: "Basmati · 0,5 Portionen Beilage" }],
+      [5, "sushi", "portionen", "h", "1,5", { reis: 180, wasser: 220 }],
+      [6, "jasmin", "gramm", "", "350,5", { reis: 150, wasser: 210, kopf: "Jasmin · 350,5 g gekochter Reis" }],
+      [7, "jasmin", "gramm", "", "350.5", { reis: 150, wasser: 210, kopf: "Jasmin · 350,5 g gekochter Reis" }],
+      [8, "basmati", "gramm", "", "18,75", { reis: 10, wasser: 20 }],
+      [9, "basmati", "gramm", "", "", { hinweis: H.leer }],
+      [10, "jasmin", "gramm", "", "abc", { hinweis: H.zahl }],
+      [11, "sushi", "gramm", "", "-200", { hinweis: H.positiv }],
+      [12, "basmati", "portionen", "b", "0", { hinweis: H.positiv }],
+      [13, "basmati", "gramm", "", "5", { hinweis: H.klein7 }],
+      [14, "sushi", "gramm", "", "6", { reis: 5, wasser: 10 }],
+      [15, "jasmin", "portionen", "h", "1,3", { hinweis: H.schritt }],
+      [16, "basmati", "gramm", "", "  500 ", { reis: 200, wasser: 300 }],
+      [17, "jasmin", "gramm", "", "1,,5", { hinweis: H.zahl }],
+      [18, "jasmin", "gramm", "", "1.000,5", { hinweis: H.zahl }],
+      [19, "basmati", "portionen", "b", ",5", { reis: 35, wasser: 50, kopf: "Basmati · 0,5 Portionen Beilage" }],
+      [20, "basmati", "portionen", "b", "2,", { reis: 140, wasser: 210, kopf: "Basmati · 2 Portionen Beilage" }],
+      [21, "jasmin", "gramm", "", "0500,00", { reis: 215, wasser: 300, kopf: "Jasmin · 500 g gekochter Reis" }],
+      [22, "basmati", "gramm", "", "6,24", { hinweis: H.klein7 }],
+      [23, "basmati", "gramm", "", "6,25", { reis: 5, wasser: 10 }],
+      [24, "basmati", "portionen", "b", "1,0000000001", { hinweis: H.nachkomma }],
+      [25, "basmati", "portionen", "b", "1,01", { hinweis: H.schritt }],
+      [26, "basmati", "gramm", "", "10000", { reis: 4000, wasser: 6000 }],
+      [27, "basmati", "gramm", "", "10000,01", { hinweis: H.maxGramm }],
+      [28, "sushi", "gramm", "", "9".repeat(310), { hinweis: H.maxGramm }],
+      [29, "basmati", "portionen", "h", "50", { reis: 6000, wasser: 9000 }],
+      [30, "basmati", "portionen", "h", "50,5", { hinweis: H.maxPortionen }],
+      [31, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "reisessig",
+        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz" }],
+      [32, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "weinessig",
+        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz" }],
+      [33, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "reisessig",
+        wuerzung: "1 ml Reisessig, 1 g Zucker, 1 g Salz" }],
+      [34, "basmati", "gramm", "", "500", { reis: 200, wasser: 300, wuerzung: "" }],
+      [35, "jasmin", "gramm", "", "500", { reis: 215, wasser: 300,
+        ueberblick: "Aufkochen hohe Hitze ohne Deckel | Garen 12 min kleinste Stufe Deckel drauf | Ruhen 10 min vom Herd Deckel zu lassen" }],
     ];
+
+    const ARTEN = { b: "beilage", h: "hauptgericht" };
+
+    function wuerzungText(ergebnis) {
+      if (!ergebnis.wuerzung) return "";
+      return ergebnis.wuerzung.zutaten.map((z) => `${z.menge} ${z.einheit} ${z.name}`).join(", ");
+    }
+
+    function ueberblickText(ergebnis) {
+      return ergebnis.ueberblick
+        .map((k) => [k.titel, k.wert, k.zusatz, k.deckelText].filter(Boolean).join(" "))
+        .join(" | ");
+    }
 
     function beschreibe(ergebnis) {
       if (ergebnis.hinweis) return `Hinweis: ${ergebnis.hinweis}`;
-      return `${ergebnis.reisGramm} g Reis, ${ergebnis.wasserMilliliter} ml Wasser – „${ergebnis.ueberschrift}“`;
+      return `${ergebnis.reisGramm} g / ${ergebnis.wasserMilliliter} ml – „${ergebnis.ueberschrift}“`
+        + ` – Würzung: ${wuerzungText(ergebnis) || "keine"}`
+        + ` – Überblick: ${ueberblickText(ergebnis)}`;
     }
 
-    function pruefe(fall, ergebnis) {
-      if (fall.hinweis) return ergebnis.hinweis === fall.hinweis;
+    function pruefeRechenfall(erwartet, ergebnis) {
+      if (erwartet.hinweis) return ergebnis.hinweis === erwartet.hinweis;
       return !ergebnis.hinweis
-        && ergebnis.reisGramm === fall.reis
-        && ergebnis.wasserMilliliter === fall.wasser
-        && (!fall.ueberschrift || ergebnis.ueberschrift === fall.ueberschrift)
+        && ergebnis.reisGramm === erwartet.reis
+        && ergebnis.wasserMilliliter === erwartet.wasser
+        && (erwartet.kopf === undefined || ergebnis.ueberschrift === erwartet.kopf)
+        && (erwartet.wuerzung === undefined || wuerzungText(ergebnis) === erwartet.wuerzung)
+        && (erwartet.ueberblick === undefined || ueberblickText(ergebnis) === erwartet.ueberblick)
         && ergebnis.schritte.length > 0;
     }
 
-    const zeilen = document.getElementById("zeilen");
-    let bestanden = 0;
-    for (const fall of testfaelle) {
-      const ergebnis = berechneRezept({
-        sorte: fall.sorte, modus: fall.modus, portionsArt: fall.portionsArt ?? "beilage", eingabe: fall.eingabe,
+    function zeile(tbody, ok, zellen) {
+      const tr = document.createElement("tr");
+      tr.className = ok ? "ok" : "fehler";
+      zellen.forEach((inhalt) => {
+        const td = document.createElement("td");
+        td.textContent = inhalt;
+        tr.append(td);
       });
-      const ok = pruefe(fall, ergebnis);
-      if (ok) bestanden++;
-      const erwartet = fall.hinweis
-        ? `Hinweis: ${fall.hinweis}`
-        : `${fall.reis} g Reis, ${fall.wasser} ml Wasser${fall.ueberschrift ? ` – „${fall.ueberschrift}“` : ""}`;
-      const zeile = document.createElement("tr");
-      zeile.className = ok ? "ok" : "fehler";
-      [fall.nr,
-       `${fall.sorte}, ${fall.modus}${fall.modus === "portionen" ? ` (${fall.portionsArt})` : ""}, „${fall.eingabe}“`,
-       erwartet, beschreibe(ergebnis)].forEach((text) => {
-        const zelle = document.createElement("td");
-        zelle.textContent = text;
-        zeile.append(zelle);
-      });
-      zeilen.append(zeile);
+      tbody.append(tr);
     }
-    const zusammenfassung = document.getElementById("zusammenfassung");
-    zusammenfassung.textContent = `${bestanden} von ${testfaelle.length} Tests bestanden`;
-    zusammenfassung.dataset.bestanden = String(bestanden === testfaelle.length);
+
+    let bestanden = 0;
+    let gesamt = 0;
+
+    for (const [nr, sorte, modus, art, eingabe, erwartet] of rechenfaelle) {
+      const ergebnis = berechneRezept({
+        sorte, modus, portionsArt: ARTEN[art] ?? "beilage", eingabe, essig: erwartet.essig,
+      });
+      const ok = pruefeRechenfall(erwartet, ergebnis);
+      gesamt++;
+      if (ok) bestanden++;
+      const anzeigeEingabe = eingabe.length > 20 ? `${eingabe.slice(0, 12)}… (${eingabe.length} Zeichen)` : eingabe;
+      zeile(document.getElementById("rechenzeilen"), ok, [
+        nr,
+        `${sorte}, ${modus}${art ? ` (${ARTEN[art]})` : ""}${erwartet.essig ? `, ${erwartet.essig}` : ""}, „${anzeigeEingabe}“`,
+        JSON.stringify(erwartet),
+        beschreibe(ergebnis),
+      ]);
+    }
+
+    // ---------- Oberflächentests in der echten Seite ----------
+
+    const BEISPIEL_SCHRITTE = [
+      "Waschen: 240 g Reis in einem Sieb unter kaltem Wasser spülen, bis das Wasser fast klar ist (ca. 3×).",
+      "Einweichen: Den Reis 20 Minuten in kaltem Wasser einweichen, dann gut abtropfen lassen.",
+      "Aufkochen: Reis und 360 ml Wasser in einen Topf mit passendem Deckel geben und ohne Deckel bei hoher Hitze aufkochen.",
+      "Hitze reduzieren: Sobald es sprudelnd kocht, einmal umrühren und die Hitze auf die niedrigste Stufe stellen.",
+      "Deckel: Deckel auflegen und ab jetzt nicht mehr öffnen.",
+      "Garen: 12 Minuten bei niedrigster Hitze garen.",
+      "Ruhen: Topf vom Herd nehmen und 10 Minuten geschlossen ruhen lassen.",
+      "Servieren: Mit einer Gabel auflockern.",
+    ];
+    const BEISPIEL_UEBERBLICK = [
+      "Einweichen|20 min",
+      "Aufkochen|hohe Hitze|ohne Deckel",
+      "Garen|12 min|kleinste Stufe|Deckel drauf",
+      "Ruhen|10 min|vom Herd|Deckel zu lassen",
+    ];
+
+    const pause = () => new Promise((fertig) => setTimeout(fertig, 0));
+
+    function oberflaeche(fenster) {
+      const doc = fenster.document;
+      const ausgabe = doc.getElementById("ausgabe");
+      const waehle = async (name, wert) => {
+        const feld = doc.querySelector(`input[name="${name}"][value="${wert}"]`);
+        if (!feld.checked) feld.click();
+        await pause();
+      };
+      const tippe = async (text) => {
+        const feld = doc.getElementById("menge");
+        feld.value = text;
+        feld.dispatchEvent(new fenster.Event("input", { bubbles: true }));
+        await pause();
+      };
+      const lies = () => ({
+        kopf: ausgabe.querySelector(".rezeptkopf")?.textContent ?? null,
+        reis: ausgabe.querySelector('[data-feld="reis"]')?.textContent ?? null,
+        wasser: ausgabe.querySelector('[data-feld="wasser"]')?.textContent ?? null,
+        hinweis: ausgabe.querySelector(".hinweis")?.textContent ?? null,
+        schritte: [...ausgabe.querySelectorAll(".schritte li")].map((li) => li.textContent),
+        ueberblick: [...ausgabe.querySelectorAll(".kachel")].map((k) =>
+          [...k.children].map((kind) => kind.textContent).join("|")),
+        wuerzungSichtbar: !!ausgabe.querySelector(".wuerzung:not([hidden])"),
+        zutaten: [...ausgabe.querySelectorAll(".zutaten .menge")].map((m) =>
+          `${m.querySelector("dd").textContent} ${m.querySelector("dt").textContent}`),
+        fussnote: ausgabe.querySelector(".fussnote")?.textContent ?? null,
+        textLaenge: ausgabe.textContent.length,
+      });
+      return { doc, ausgabe, waehle, tippe, lies };
+    }
+
+    function vergleiche(abweichungen, name, ist, soll) {
+      const a = JSON.stringify(ist);
+      const b = JSON.stringify(soll);
+      if (a !== b) abweichungen.push(`${name}: ist ${a}, soll ${b}`);
+    }
+
+    const oberflaechentests = [
+      ["O1", "Basmati, Portionen, Hauptgericht, 2 → Beispielrezept aus SPEC c)", async (o, abw) => {
+        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
+        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
+        const z = o.lies();
+        vergleiche(abw, "Kopf", z.kopf, "Basmati · 2 Portionen Hauptgericht");
+        vergleiche(abw, "Reis", z.reis, "240");
+        vergleiche(abw, "Wasser", z.wasser, "360");
+        vergleiche(abw, "Überblick", z.ueberblick, BEISPIEL_UEBERBLICK);
+        vergleiche(abw, "Schritte", z.schritte, BEISPIEL_SCHRITTE);
+        vergleiche(abw, "Fußnote", z.fussnote, "Wassermenge und Zeiten sind Startwerte – bitte mit deinem Reis prüfen.");
+        vergleiche(abw, "Würzung sichtbar", z.wuerzungSichtbar, false);
+      }],
+      ["O2", "Basmati, Gramm 500 → abc: Rezept verschwindet", async (o, abw) => {
+        await o.waehle("sorte", "basmati"); await o.waehle("modus", "gramm"); await o.tippe("500");
+        vergleiche(abw, "vorher Reis", o.lies().reis, "200");
+        await o.tippe("abc");
+        const z = o.lies();
+        vergleiche(abw, "Hinweis", z.hinweis, H.zahl);
+        vergleiche(abw, "Kopf weg", z.kopf, null);
+        vergleiche(abw, "Schritte weg", z.schritte.length, 0);
+        vergleiche(abw, "nur Hinweistext", z.textLaenge, H.zahl.length);
+      }],
+      ["O3", "Portionen, Beilage, 2: Sorte → Sushi, Art → Hauptgericht, Modus → Gramm", async (o, abw) => {
+        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
+        await o.waehle("portionsart", "beilage"); await o.tippe("2");
+        vergleiche(abw, "Basmati Beilage", [o.lies().reis, o.lies().wasser], ["140", "210"]);
+        await o.waehle("sorte", "sushi");
+        vergleiche(abw, "Sushi Beilage", [o.lies().reis, o.lies().wasser], ["140", "170"]);
+        await o.waehle("portionsart", "hauptgericht");
+        vergleiche(abw, "Sushi Hauptgericht", [o.lies().reis, o.lies().wasser], ["240", "290"]);
+        await o.waehle("modus", "gramm");
+        vergleiche(abw, "Sushi Gramm 2", o.lies().hinweis, H.klein6);
+      }],
+      ["O4", "Sushi, Hauptgericht, 2: Reisessig → Weinessig, dann Eingabe 3", async (o, abw) => {
+        await o.waehle("sorte", "sushi"); await o.waehle("modus", "portionen");
+        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
+        vergleiche(abw, "Reisessig", o.lies().zutaten, ["48 ml Reisessig", "17 g Zucker", "5 g Salz"]);
+        o.ausgabe.querySelector('input[name="essig"][value="weinessig"]').click();
+        await pause();
+        vergleiche(abw, "Weinessig", o.lies().zutaten, ["36 ml Weinessig", "19 g Zucker", "5 g Salz"]);
+        await o.tippe("3");
+        vergleiche(abw, "Weinessig bleibt", o.lies().zutaten, ["54 ml Weinessig", "29 g Zucker", "7 g Salz"]);
+        vergleiche(abw, "Auswahl bleibt",
+          o.ausgabe.querySelector('input[name="essig"]:checked')?.value, "weinessig");
+      }],
+      ["O5", "Basmati, Hauptgericht, 2: keine Würzung", async (o, abw) => {
+        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
+        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
+        vergleiche(abw, "Würzung sichtbar", o.lies().wuerzungSichtbar, false);
+      }],
+      ["O6", "Genau eine Aktualisierung pro Änderung", async (o, abw) => {
+        await o.waehle("sorte", "basmati"); await o.waehle("modus", "gramm"); await o.tippe("500");
+        let anzahl = 0;
+        const beobachter = new MutationObserver((eintraege) => { anzahl += eintraege.length; });
+        beobachter.observe(o.ausgabe, { childList: true });
+        await o.waehle("sorte", "jasmin");
+        await o.tippe("600");
+        await o.waehle("modus", "portionen");
+        await pause();
+        beobachter.disconnect();
+        vergleiche(abw, "Aktualisierungen für 3 Änderungen", anzahl, 3);
+      }],
+    ];
+
+    async function starteOberflaechentests() {
+      const rahmen = document.getElementById("app");
+      const geladen = () => rahmen.contentDocument?.readyState === "complete"
+        && rahmen.contentDocument.querySelector('input[name="sorte"]');
+      if (!geladen()) {
+        await new Promise((fertig) => rahmen.addEventListener("load", fertig, { once: true }));
+      }
+      const o = oberflaeche(rahmen.contentWindow);
+      for (const [nr, ablauf, test] of oberflaechentests) {
+        const abweichungen = [];
+        try { await test(o, abweichungen); } catch (fehler) { abweichungen.push(String(fehler)); }
+        const ok = abweichungen.length === 0;
+        gesamt++;
+        if (ok) bestanden++;
+        zeile(document.getElementById("oberflaechenzeilen"), ok, [nr, ablauf, abweichungen.join("\n") || "–"]);
+      }
+      const zusammenfassung = document.getElementById("zusammenfassung");
+      zusammenfassung.textContent = `${bestanden} von ${gesamt} Tests bestanden`;
+      zusammenfassung.dataset.bestanden = String(bestanden === gesamt);
+    }
+
+    starteOberflaechentests();
   </script>
 </body>
 </html>

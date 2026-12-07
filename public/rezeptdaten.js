@@ -4,7 +4,9 @@
 // ACHTUNG: Alle Zahlen sind STARTWERTE. Mit dem eigenen Reis prüfen und
 // bei Bedarf hier anpassen.
 //
-// Platzhalter in Schritt-Texten: {reis} {wasser} {einweichzeit} {garzeit} {ruhezeit}
+// Platzhalter in Texten: {reis} {wasser} {einweichzeit} {garzeit} {ruhezeit}
+//
+// Alle Zahlen höchstens mit zwei Nachkommastellen (exakte Ganzzahlrechnung).
 
 const REZEPTDATEN = {
   // Gramm trockener Reis pro Portion (Startwerte)
@@ -18,6 +20,22 @@ const REZEPTDATEN = {
 
   // Portionen nur in diesen Schritten
   portionsSchritt: 0.5,
+
+  // Obergrenzen der Eingabe
+  grenzen: { grammGekochtMax: 10000, portionenMax: 50 },
+
+  // Kurzüberblick unter den Mengen (groß, wenig Text)
+  deckelTexte: {
+    offen: "ohne Deckel",
+    zu: "Deckel drauf",
+    zuLassen: "Deckel zu lassen",
+  },
+  ueberblick: [
+    { titel: "Einweichen", wert: "{einweichzeit} min", nurBeiEinweichen: true },
+    { titel: "Aufkochen", wert: "hohe Hitze", deckel: "offen" },
+    { titel: "Garen", wert: "{garzeit} min", zusatz: "kleinste Stufe", deckel: "zu" },
+    { titel: "Ruhen", wert: "{ruhezeit} min", zusatz: "vom Herd", deckel: "zuLassen" },
+  ],
 
   // Schritte, die bei mehreren Sorten gleich lauten
   standardSchritte: {
@@ -123,6 +141,29 @@ const REZEPTDATEN = {
           text: "Vorsichtig mit einem angefeuchteten Spatel auflockern.",
         },
       ],
+      // Würzung pro 100 g trockenem Reis (Startwerte); erste Variante = Standard
+      wuerzung: {
+        anleitung:
+          "Essig, Zucker und Salz in einem kleinen Topf erwärmen, bis sich alles gelöst hat (nicht kochen). Nach dem Ruhen über den heißen Reis träufeln und mit einem Spatel vorsichtig unterheben.",
+        varianten: {
+          reisessig: {
+            name: "Reisessig",
+            zutaten: [
+              { name: "Reisessig", einheit: "ml", proHundertGramm: 20 },
+              { name: "Zucker", einheit: "g", proHundertGramm: 7 },
+              { name: "Salz", einheit: "g", proHundertGramm: 2 },
+            ],
+          },
+          weinessig: {
+            name: "Weinessig",
+            zutaten: [
+              { name: "Weinessig", einheit: "ml", proHundertGramm: 15 },
+              { name: "Zucker", einheit: "g", proHundertGramm: 8 },
+              { name: "Salz", einheit: "g", proHundertGramm: 2 },
+            ],
+          },
+        },
+      },
     },
   },
 };

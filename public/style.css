@@ -4,7 +4,7 @@
   --text: #2a2622;
   --text-leise: #6f675d;
   --linie: #e4dccd;
-  --akzent: #b5651d;
+  --akzent: #9a5217; /* Kontrast zu Weiß ca. 5,8:1 */
   --akzent-text: #ffffff;
   --segment: #efe7d8;
   --hinweis: #fff4dc;
@@ -158,6 +158,59 @@ legend, .feldbeschriftung {
 .menge dt { font-size: 0.85rem; color: var(--text-leise); }
 .menge dd { margin: 0; font-size: 1.1rem; font-weight: 600; }
 .menge .wert { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+
+.ueberblick {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.kachel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 2px solid var(--linie);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.kachel-titel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-leise);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kachel-wert { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.kachel-zusatz { font-size: 0.95rem; color: var(--text-leise); }
+
+.deckel {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.deckel-offen { border: 2px dashed var(--akzent); color: var(--akzent); }
+.deckel-zu, .deckel-zuLassen { background: var(--akzent); color: var(--akzent-text); }
+
+.wuerzung {
+  margin: 4px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linie);
+}
+
+.wuerzung .segmente { margin-bottom: 12px; }
+.zutaten { grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
+.zutaten .wert { font-size: 1.5rem; }
+.wuerzung-anleitung { margin: 0; }
 
 .ausgabe h3 { margin: 0 0 6px; font-size: 1rem; }
 

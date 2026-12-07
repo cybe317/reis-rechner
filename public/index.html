@@ -48,7 +48,7 @@
         <label class="feldbeschriftung" for="menge" id="mengenbeschriftung">Gekochter Reis</label>
         <div class="feld">
           <input id="menge" name="menge" type="text" inputmode="decimal"
-                 enterkeyhint="done" placeholder="z. B. 500">
+                 enterkeyhint="done" placeholder="z. B. 500" aria-describedby="einheit">
           <span class="einheit" id="einheit">g</span>
         </div>
       </div>
@@ -63,8 +63,15 @@
       <div class="menge"><dt>Reis (trocken)</dt><dd><span class="wert" data-feld="reis"></span> g</dd></div>
       <div class="menge"><dt>Wasser</dt><dd><span class="wert" data-feld="wasser"></span> ml</dd></div>
     </dl>
+    <ul class="ueberblick" aria-label="Kurzüberblick"></ul>
     <h3>So geht's</h3>
     <ol class="schritte"></ol>
+    <section class="wuerzung" hidden>
+      <h3>Sushi-Würzung</h3>
+      <div class="segmente essigauswahl" role="radiogroup" aria-label="Essig"></div>
+      <dl class="mengen zutaten"></dl>
+      <p class="wuerzung-anleitung"></p>
+    </section>
     <p class="fussnote">Wassermenge und Zeiten sind Startwerte – bitte mit deinem Reis prüfen.</p>
   </template>
 

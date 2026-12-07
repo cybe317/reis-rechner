@@ -1,9 +1,11 @@
 # Reisrechner – Spezifikation (Version 1)
 
 Mobile Web-App: Reissorte wählen, Menge eingeben (Gramm gekochter Reis **oder**
-Portionen), Ergebnis ablesen: Gramm trockener Reis, Milliliter Wasser und eine
-vollständige Kochanleitung nach der **Quellmethode** (Reis gart im abgemessenen
-Wasser, bis es vollständig aufgenommen ist; es wird nichts abgegossen).
+Portionen), Ergebnis ablesen: Gramm trockener Reis, Milliliter Wasser, ein
+großer Kurzüberblick (Zeiten und Deckel) und eine vollständige Kochanleitung
+nach der **Quellmethode** (Reis gart im abgemessenen Wasser, bis es vollständig
+aufgenommen ist; es wird nichts abgegossen). Bei Sushi-Reis zusätzlich die
+Würzung, passend zur Reismenge.
 
 Tech-Stack: HTML, CSS, JavaScript – keine Frameworks, kein Build-Schritt, kein Python.
 
@@ -30,6 +32,8 @@ Erläuterungen:
   `trockener Reis = gekochter Reis ÷ Kochfaktor`.
 - Die Wassermenge ist vom Kochfaktor unabhängig (sie wird immer aus der
   gerundeten Trockenreis-Menge berechnet, siehe e).
+- Alle Zahlenwerte im Datenobjekt haben **höchstens zwei Nachkommastellen**
+  (Voraussetzung für die exakte Ganzzahlrechnung in e).
 
 ## b) Kochanleitung pro Sorte
 
@@ -73,11 +77,27 @@ Werten gefüllt. Alle Zeiten stammen aus dem Datenobjekt (Startwerte).
 Eingabe: Sorte **Basmati**, Modus **Portionen**, Art **Hauptgericht**, Eingabe **2**.
 Rechnung: 2 × 120 g = 240 g trocken → 240 × 1,5 = 360 ml Wasser.
 
+Reihenfolge der Anzeige: Kopfzeile → Mengen → **Kurzüberblick** (groß, wenig
+Text, siehe j) → ausführliche Anleitung → bei Sushi die Würzung (siehe k) → Fußnote.
+
 ```
 Basmati · 2 Portionen Hauptgericht
 
 240 g   Reis (trocken)
 360 ml  Wasser
+
+┌──────────────┬──────────────┐
+│ Einweichen   │ Aufkochen    │
+│ 20 min       │ hohe Hitze   │
+│              │ ohne Deckel  │
+├──────────────┼──────────────┤
+│ Garen        │ Ruhen        │
+│ 12 min       │ 10 min       │
+│ kleinste     │ vom Herd     │
+│ Stufe        │              │
+│ Deckel drauf │ Deckel zu    │
+│              │ lassen       │
+└──────────────┴──────────────┘
 
 So geht's
 1. Waschen: 240 g Reis in einem Sieb unter kaltem Wasser spülen,
@@ -99,10 +119,11 @@ Wassermenge und Zeiten sind Startwerte – bitte mit deinem Reis prüfen.
 Format der Kopfzeile:
 
 - Modus Portionen: `{Sorte} · {Anzahl} Portion(en) {Beilage|Hauptgericht}`
-  – Anzahl mit Dezimalkomma (`1,5`), „Portion“ nur bei genau 1, sonst „Portionen“
-  (also auch „0,5 Portionen“).
-- Modus Gramm: `{Sorte} · {Eingabe} g gekochter Reis` – Eingabe wie eingegeben,
-  aber mit Dezimalkomma (`350,5 g gekochter Reis`).
+  – „Portion“ nur bei genau 1, sonst „Portionen“ (also auch „0,5 Portionen“).
+- Modus Gramm: `{Sorte} · {Menge} g gekochter Reis`.
+- Die Zahl in der Kopfzeile wird **normalisiert** angezeigt: Dezimalkomma, ohne
+  führende Nullen, ohne überflüssige Nachkommanullen
+  (`0500,00` → `500`, `350.5` → `350,5`, `,5` → `0,5`).
 
 Zahlen im Ergebnis werden ohne Tausendertrennzeichen angezeigt (`1200 g`).
 
@@ -116,7 +137,7 @@ Gelten für alle Sorten (Startwerte, im Datenobjekt anpassbar):
 | Hauptgericht | 120 *(Startwert)*            |
 
 Portionen sind in **0,5er-Schritten** erlaubt (0,5 / 1 / 1,5 / 2 …).
-Andere Werte (z. B. 1,3) erzeugen einen Hinweis, siehe f).
+Andere Werte (z. B. 1,3 oder 1,01) erzeugen einen Hinweis, siehe f).
 
 ## e) Rechen- und Rundungsregeln
 
@@ -130,33 +151,54 @@ Reihenfolge ist verbindlich:
    - `wasser = runde(trockenerReis × wasserProGramm / 10) × 10`
 
 „runde“ = kaufmännisch, d. h. genau ,5 wird **aufgerundet** (7,5 g → 10 g; 15 ml → 20 ml).
-Gleitkommafehler (z. B. 5,5 ÷ 2,2 = 2,4999…) müssen abgefangen werden
-(z. B. mit kleinem Epsilon), damit mathematisch exakte ,5-Werte aufrunden.
+
+**Exakte Rechnung:** Eingaben werden in Hundertstel umgerechnet (höchstens zwei
+Nachkommastellen, siehe f), Werte aus dem Datenobjekt ebenfalls. Gerechnet und
+gerundet wird ausschließlich mit ganzen Zahlen. Dadurch rundet ein exakter
+,5-Wert immer auf, ein Wert knapp darunter immer ab – ohne Gleitkomma-Toleranz.
 
 ## f) Eingaberegeln
 
-- Führende/nachgestellte Leerzeichen werden ignoriert.
-- **Komma und Punkt** werden beide als Dezimaltrennzeichen akzeptiert
-  (`350,5` = `350.5`). Tausendertrennzeichen werden nicht unterstützt;
-  mehr als ein Trennzeichen (`1.000,5`) gilt als ungültig.
-- Erlaubt sind nur Ziffern mit höchstens einem Trennzeichen (keine Einheiten wie „500 g“).
-- **Leere, negative, nicht-numerische Eingaben und 0** → freundlicher Hinweis statt Rezept:
-  - leer: „Bitte gib eine Menge ein.“
-  - nicht-numerisch: „Bitte gib eine Zahl ein, z. B. 250 oder 1,5.“
-  - negativ oder 0: „Bitte gib eine Menge größer als 0 ein.“
-- Modus Portionen, kein Vielfaches von 0,5 → „Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5.“
-- **Positive Eingabe rundet auf 0 g Trockenreis** (nur im Modus Gramm möglich)
-  → Hinweis statt Rezept mit der kleinsten sinnvollen Menge:
-  „Diese Menge ist zu klein. Gib mindestens {min} g gekochten Reis ein.“
-  - `{min}` = kleinste ganze Grammzahl gekochter Reis, die nach Regel e) mindestens
-    5 g Trockenreis ergibt = `aufrunden(2,5 × kochfaktor)`.
-  - Startwerte: Basmati 7 g, Jasmin 6 g, Sushi 6 g.
+Prüfreihenfolge (der erste zutreffende Hinweis wird angezeigt):
+
+| Schritt | Bedingung | Hinweis |
+|---|---|---|
+| 1 | leer (nach Entfernen von Leerzeichen am Anfang/Ende) | „Bitte gib eine Menge ein.“ |
+| 2 | kein gültiges Zahlenformat | „Bitte gib eine Zahl ein, z. B. 250 oder 1,5.“ |
+| 3 | negativ | „Bitte gib eine Menge größer als 0 ein.“ |
+| 4 | mehr als zwei Nachkommastellen | „Bitte gib höchstens zwei Nachkommastellen ein.“ |
+| 5 | genau 0 | „Bitte gib eine Menge größer als 0 ein.“ |
+| 6 | über der Obergrenze (auch Zahlen, die zu groß zum Rechnen sind) | Gramm: „Das passt in keinen Topf. Bitte höchstens 10000 g gekochten Reis eingeben.“ · Portionen: „Das passt in keinen Topf. Bitte höchstens 50 Portionen eingeben.“ |
+| 7 | Modus Portionen: kein Vielfaches von 0,5 | „Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5.“ |
+| 8 | Ergebnis rundet auf 0 g Trockenreis | „Diese Menge ist zu klein. Gib mindestens {min} g gekochten Reis ein.“ |
+
+Gültiges Zahlenformat:
+
+- Optional ein Minus, dann Ziffern mit **höchstens einem** Dezimaltrennzeichen.
+  **Komma und Punkt** werden beide akzeptiert (`350,5` = `350.5`).
+- Mindestens eine Ziffer. Randformen: `,5` gilt als 0,5; `5,` gilt als 5.
+- Tausendertrennzeichen werden nicht unterstützt: `1.000` ist 1 (Dezimalpunkt),
+  `1.000,5` und `1,,5` sind ungültig. Einheiten wie „500 g“ sind ungültig.
+
+Obergrenzen (im Datenobjekt): **10000 g gekochter Reis**, **50 Portionen**.
+
+Kleinste sinnvolle Menge (Schritt 8, nur im Modus Gramm möglich):
+`{min}` = kleinste ganze Grammzahl gekochter Reis, die nach e) mindestens 5 g
+Trockenreis ergibt = `aufrunden(2,5 × kochfaktor)`.
+Startwerte: Basmati 7 g, Jasmin 6 g, Sushi 6 g.
+
+Weitere Regeln:
+
 - Hinweise ersetzen das Rezept vollständig (keine Teilausgabe).
-- Sortenwechsel und Moduswechsel berechnen sofort mit der aktuellen Eingabe neu.
+- Sorten-, Modus- und Portionsartwechsel berechnen sofort mit der aktuellen Eingabe neu.
+- Jede Änderung aktualisiert die Ausgabe genau einmal.
 
 ## g) Testfälle
 
-Alle erwarteten Werte basieren auf den Startwerten aus a) und d).
+Alle erwarteten Werte basieren auf den Startwerten aus a), d) und k).
+Alle Fälle sind in `tests/tests.html` automatisiert.
+
+### Rechenfälle
 
 | #  | Sorte   | Modus                  | Eingabe  | Erwartetes Ergebnis |
 |----|---------|------------------------|----------|---------------------|
@@ -169,20 +211,50 @@ Alle erwarteten Werte basieren auf den Startwerten aus a) und d).
 | 7  | Jasmin  | Gramm                  | `350.5`  | identisch zu Test 6 |
 | 8  | Basmati | Gramm                  | `18,75`  | 10 g Reis, 20 ml Wasser (7,5 → 10; 15 → 20: Aufrunden bei ,5) |
 | 9  | Basmati | Gramm                  | *(leer)* | Hinweis „Bitte gib eine Menge ein.“ – kein Rezept |
-| 10 | Jasmin  | Gramm                  | `abc`    | Hinweis „Bitte gib eine Zahl ein, z. B. 250 oder 1,5.“ – kein Rezept |
-| 11 | Sushi   | Gramm                  | `-200`   | Hinweis „Bitte gib eine Menge größer als 0 ein.“ – kein Rezept |
-| 12 | Basmati | Portionen, Beilage     | `0`      | Hinweis „Bitte gib eine Menge größer als 0 ein.“ – kein Rezept |
-| 13 | Basmati | Gramm                  | `5`      | rundet auf 0 g (5 ÷ 2,5 = 2 → 0) → Hinweis „… mindestens 7 g gekochten Reis ein.“ – kein Rezept |
-| 14 | Sushi   | Gramm                  | `6`      | 5 g Reis, 10 ml Wasser (Grenzfall direkt über Test 13: 6 ÷ 2,2 = 2,73 → 5) |
-| 15 | Jasmin  | Portionen, Hauptgericht| `1,3`    | Hinweis „Portionen gehen in 0,5er-Schritten …“ – kein Rezept |
+| 10 | Jasmin  | Gramm                  | `abc`    | Hinweis „Bitte gib eine Zahl ein …“ – kein Rezept |
+| 11 | Sushi   | Gramm                  | `-200`   | Hinweis „… größer als 0 ein.“ – kein Rezept |
+| 12 | Basmati | Portionen, Beilage     | `0`      | Hinweis „… größer als 0 ein.“ – kein Rezept |
+| 13 | Basmati | Gramm                  | `5`      | rundet auf 0 g → Hinweis „… mindestens 7 g gekochten Reis ein.“ |
+| 14 | Sushi   | Gramm                  | `6`      | 5 g Reis, 10 ml Wasser (6 ÷ 2,2 = 2,73 → 5) |
+| 15 | Jasmin  | Portionen, Hauptgericht| `1,3`    | Hinweis „Portionen gehen in 0,5er-Schritten …“ |
+| 16 | Basmati | Gramm                  | `␣␣500␣` | wie Test 1 (Leerzeichen werden ignoriert) |
+| 17 | Jasmin  | Gramm                  | `1,,5`   | Hinweis „Bitte gib eine Zahl ein …“ |
+| 18 | Jasmin  | Gramm                  | `1.000,5`| Hinweis „Bitte gib eine Zahl ein …“ |
+| 19 | Basmati | Portionen, Beilage     | `,5`     | wie Test 4, Kopf „0,5 Portionen Beilage“ |
+| 20 | Basmati | Portionen, Beilage     | `2,`     | 140 g Reis, 210 ml Wasser; Kopf „2 Portionen Beilage“ |
+| 21 | Jasmin  | Gramm                  | `0500,00`| 215 g Reis, 300 ml Wasser; Kopf „Jasmin · 500 g gekochter Reis“ |
+| 22 | Basmati | Gramm                  | `6,24`   | Hinweis „… mindestens 7 g …“ (2,496 → 0, knapp unter der Grenze) |
+| 23 | Basmati | Gramm                  | `6,25`   | 5 g Reis, 10 ml Wasser (exakt 2,5 → 5) |
+| 24 | Basmati | Portionen, Beilage     | `1,0000000001` | Hinweis „… höchstens zwei Nachkommastellen ein.“ |
+| 25 | Basmati | Portionen, Beilage     | `1,01`   | Hinweis „Portionen gehen in 0,5er-Schritten …“ |
+| 26 | Basmati | Gramm                  | `10000`  | 4000 g Reis, 6000 ml Wasser (Obergrenze erlaubt) |
+| 27 | Basmati | Gramm                  | `10000,01` | Hinweis „… höchstens 10000 g gekochten Reis eingeben.“ |
+| 28 | Sushi   | Gramm                  | 310 × `9` | Hinweis „… höchstens 10000 g …“ (kein „Infinity“) |
+| 29 | Basmati | Portionen, Hauptgericht| `50`     | 6000 g Reis, 9000 ml Wasser |
+| 30 | Basmati | Portionen, Hauptgericht| `50,5`   | Hinweis „… höchstens 50 Portionen eingeben.“ |
+| 31 | Sushi   | Portionen, Hauptgericht| `2`, Reisessig | Würzung: 48 ml Reisessig, 17 g Zucker, 5 g Salz |
+| 32 | Sushi   | Portionen, Hauptgericht| `2`, Weinessig | Würzung: 36 ml Weinessig, 19 g Zucker, 5 g Salz |
+| 33 | Sushi   | Gramm                  | `6`, Reisessig | Würzung: 1 ml Reisessig, 1 g Zucker, 1 g Salz (Mindestwert 1) |
+| 34 | Basmati | Gramm                  | `500`    | keine Würzung |
+| 35 | Jasmin  | Gramm                  | `500`    | Kurzüberblick ohne „Einweichen“: Aufkochen, Garen 12 min, Ruhen 10 min |
 
-Abdeckung: alle drei Sorten ✔ · beide Eingabemodi ✔ · halbe Portion (4) ✔ ·
-Dezimalkomma (5, 6, 8) ✔ · leere Eingabe (9) ✔ · ungültige Eingabe (10, 11, 12, 15) ✔ ·
-positive Eingabe rundet auf 0 g (13) ✔.
+Abdeckung: alle drei Sorten ✔ · beide Eingabemodi ✔ · halbe Portion (4, 19) ✔ ·
+Dezimalkomma (5, 6, 8, 23) ✔ · leere Eingabe (9) ✔ · ungültige Eingabe (10–12, 15, 17, 18, 24, 25) ✔ ·
+positive Eingabe rundet auf 0 g (13, 22) ✔ · Obergrenzen und Überlauf (26–30) ✔ · Würzung (31–34) ✔.
+
+### Oberflächentests (in der echten Seite, per Testseite automatisiert)
+
+| #  | Ablauf | Erwartet |
+|----|--------|----------|
+| O1 | Basmati, Portionen, Hauptgericht, `2` | Seite zeigt das Beispielrezept aus c) vollständig: Kopfzeile, 240 g, 360 ml, vier Überblick-Kacheln mit den Werten aus c), alle 8 Schritte wortgleich, Fußnote |
+| O2 | Basmati, Gramm `500` → Eingabe auf `abc` ändern | Rezept verschwindet vollständig, nur der Hinweis ist sichtbar |
+| O3 | Portionen, Beilage, `2`: Sorte Basmati → Sushi, Portionsart → Hauptgericht, Modus → Gramm | jeweils sofort neu: 140 g/210 ml → 140 g/170 ml → 240 g/290 ml → Hinweis „mindestens 6 g“ |
+| O4 | Sushi, Portionen, Hauptgericht, `2`: Würzung Reisessig → Weinessig, danach Eingabe auf `3` | Werte wechseln auf Weinessig; Auswahl Weinessig bleibt bei neuer Eingabe erhalten (54 ml Weinessig) |
+| O5 | Basmati, Portionen, Hauptgericht, `2` | kein Würzungsabschnitt |
 
 ## h) Abnahmekriterien
 
-*In Phase 1 nur dokumentiert.*
+*Phase 2b in Phase 1 nur dokumentiert.*
 
 - **Phase 2a:** Alle Testfälle aus g) liefern lokal im Browser das erwartete Ergebnis.
 - **Phase 2b:** Nach einmaliger Online-Einrichtung lässt sich die App im
@@ -191,28 +263,52 @@ positive Eingabe rundet auf 0 g (13) ✔.
 
 ## i) Spätere Erweiterungen (nicht in Version 1)
 
-- Sushi-Würzung (Essig, Zucker, Salz) passend zur Reismenge.
 - Eigene Werte (Wasser, Kochfaktor, Zeiten, Portionsgrößen) in der App anpassen.
 - Kombinierte Eingabe wie „500 g + 2 Portionen“.
 
+*(Die Sushi-Würzung wurde nach Phase 2a in Version 1 übernommen, siehe k.)*
+
+## j) Kurzüberblick
+
+Direkt unter den Mengen, **groß und mit wenig Text**, als Kacheln (2 Spalten).
+Jede Kachel: Titel, großer Wert, optional kurzer Zusatz, optional Deckel-Hinweis.
+
+| Kachel     | Großer Wert        | Zusatz           | Deckel            | Nur wenn |
+|------------|--------------------|------------------|-------------------|----------|
+| Einweichen | `{einweichzeit} min` | –              | –                 | Einweichzeit > 0 |
+| Aufkochen  | `hohe Hitze`       | –                | **ohne Deckel**   | immer |
+| Garen      | `{garzeit} min`    | `kleinste Stufe` | **Deckel drauf**  | immer |
+| Ruhen      | `{ruhezeit} min`   | `vom Herd`       | **Deckel zu lassen** | immer |
+
+Deckel-Hinweise sind farblich unterschieden („ohne Deckel“ hell, „Deckel drauf“/„zu lassen“ kräftig).
+Kacheltexte stehen im Datenobjekt.
+
+## k) Sushi-Würzung
+
+Nur bei Sorte Sushi, **unter der Anleitung**. Auswahl **Reisessig** (Standard) oder
+**Weinessig** (heller Weißweinessig). Mengen werden aus dem *gerundeten* Trockenreis
+berechnet und auf ganze ml bzw. g gerundet (kaufmännisch); kleinster angezeigter Wert ist 1.
+
+> ⚠️ **Startwerte**, mit eigenem Geschmack prüfen; Anpassung nur im Datenobjekt.
+
+| pro 100 g trockener Reis | Reisessig | Weinessig |
+|--------------------------|----------:|----------:|
+| Essig                    | 20 ml     | 15 ml     |
+| Zucker                   | 7 g       | 8 g       |
+| Salz                     | 2 g       | 2 g       |
+
+Weinessig ist säuerlicher als Reisessig, daher weniger Essig und etwas mehr Zucker.
+
+Anleitung (ein Absatz): „Essig, Zucker und Salz in einem kleinen Topf erwärmen,
+bis sich alles gelöst hat (nicht kochen). Nach dem Ruhen über den heißen Reis
+träufeln und mit einem Spatel vorsichtig unterheben.“
+
+Die Essig-Auswahl bleibt erhalten, wenn sich Menge, Modus oder Portionsart ändern.
+
 ---
 
-## Anhang: Vorschlag Datenobjekt
+## Anhang: Datenobjekt
 
-Alle Rezeptdaten stehen an genau einer Stelle (siehe `AGENTS.md`). Vorschlag für die Struktur:
-
-```js
-const REZEPTDATEN = {
-  portionen: { beilage: 70, hauptgericht: 120 },        // g trocken, Startwerte
-  sorten: {
-    basmati: { name: "Basmati", wasserProGramm: 1.5, kochfaktor: 2.5,
-               garzeitMinuten: 12, ruhezeitMinuten: 10, einweichzeitMinuten: 20 },
-    jasmin:  { name: "Jasmin",  wasserProGramm: 1.4, kochfaktor: 2.3,
-               garzeitMinuten: 12, ruhezeitMinuten: 10, einweichzeitMinuten: 0 },
-    sushi:   { name: "Sushi",   wasserProGramm: 1.2, kochfaktor: 2.2,
-               garzeitMinuten: 13, ruhezeitMinuten: 15, einweichzeitMinuten: 30 },
-  },
-};
-```
-
-Die Anleitungstexte aus b) gehören ebenfalls in dieses Objekt (als Schritt-Vorlagen mit Platzhaltern).
+Alle Rezeptdaten stehen an genau einer Stelle: `public/rezeptdaten.js`
+(`REZEPTDATEN`) – Sorten, Portionsgrößen, Rundung, Grenzen, Anleitungsschritte,
+Kurzüberblick und Sushi-Würzung.
