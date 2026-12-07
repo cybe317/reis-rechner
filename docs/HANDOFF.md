@@ -1,34 +1,32 @@
 # Übergabe
 
-Stand: 2026-12-07 – Phase 2a inkl. Codex-Review-Korrekturen und Nutzerwünschen,
-wartet auf erneutes Review/Freigabe für Phase 2b
+Stand: 2026-12-07 – Phase 2a inkl. zweitem Codex-Review umgesetzt,
+wartet auf Freigabe für Phase 2b
 
 ## Erledigt
 
 - **Phase 1:** `docs/SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, Git-Repo.
-- **Phase 2a:** Rechner in `public/` (`rezeptdaten.js`, `rechner.js`, `app.js`,
-  `index.html`, `style.css`), Testseite `tests/tests.html`.
-- **Codex-Review zu `56c4ee4` umgesetzt:**
-  - Obergrenzen 10000 g gekocht / 50 Portionen, Überlauf („Infinity“) abgefangen.
-  - Exakte Ganzzahlrechnung in Hundertstel statt Gleitkomma-Toleranz; höchstens
-    zwei Nachkommastellen. 0,5er-Schritte und Rundungsgrenzen jetzt exakt
-    (`1,0000000001` → Hinweis, `6,24` → zu klein, `6,25` → 5 g).
-  - Kopfzeile normalisiert (`0500,00` → `500`); SPEC entsprechend präzisiert,
-    `,5` und `5,` ausdrücklich erlaubt.
-  - Akzentfarbe abgedunkelt (Kontrast ca. 5,8:1), Einheit per `aria-describedby`
-    mit dem Eingabefeld verknüpft.
-  - Englische Bezeichner eingedeutscht; genau eine Aktualisierung pro Änderung
-    (Textfeld über `input`, Auswahl über `change`).
-  - Tests erweitert: 35 Rechenfälle + 6 Oberflächentests in der echten Seite
-    (Beispielrezept wortgleich, gültig → ungültig, Auswahlwechsel, Würzung,
-    Anzahl Aktualisierungen).
-- **Nutzerwünsche:**
-  - Kurzüberblick unter den Mengen: große Kacheln Einweichen / Aufkochen /
-    Garen / Ruhen mit Zeiten und Deckel-Hinweis (ohne Deckel / Deckel drauf /
-    Deckel zu lassen), ausführliche Anleitung darunter (SPEC j).
-  - Sushi-Würzung unter der Anleitung, Auswahl Reisessig oder Weinessig,
-    Mengen passend zum Trockenreis (SPEC k). Aus „Spätere Erweiterungen“ übernommen.
-- **Testergebnis:** 41 von 41 bestanden (lokal im Browser, 2026-12-07).
+- **Phase 2a:** Rechner in `public/`, Testseite `tests/tests.html`.
+- **Codex-Review 1 (zu `56c4ee4`):** umgesetzt in `dd84f1c` (Obergrenzen,
+  Ganzzahlrechnung, Kopfzeile, Kontrast, aria-describedby, Bezeichner, Tests).
+- **Nutzerwünsche:** Kurzüberblick (SPEC j), Sushi-Würzung Reis-/Weinessig (SPEC k).
+- **Codex-Review 2 (zu `dd84f1c`):**
+  - R1 Würzung bei Kleinstmengen: unter 50 g Trockenreis Würzung für 50 g
+    anrühren und den genannten Anteil verwenden (SPEC k). Schwelle ist ein Startwert.
+  - R2 Ansagen: Rezeptbereich ohne `aria-live`; kurze Statusregion
+    (`role="status"`); Essigwechsel ersetzt nur die Würzmengen, Auswahl und Fokus
+    bleiben im DOM (SPEC l).
+  - R3 `-0.000` → Nachkommastellen-Hinweis (Minus zählt nur mit Ziffer ≠ 0).
+  - R4 SPEC: `1.000` = drei Nachkommastellen (Hinweis), `1.00` = 1; Mindestmenge
+    wird exakt genannt (Basmati 6,25 g, Jasmin 5,75 g, Sushi 5,5 g).
+  - R5 Einweich-Schritt und -Kachel an derselben Bedingung; Portionsschritt in der
+    Meldung aus den Daten; Essig-Zutat heißt wie die Variante.
+  - R6 Obergrenzen exakt in Hundertstel verglichen.
+  - R7 O6 prüft jede Aktion einzeln (Delta 1) und Nicht-Änderungen (Delta 0); in SPEC g dokumentiert.
+  - R8 Testbezeichner eingedeutscht.
+  - Zusätzlich: Rand des Mengenfelds mit ≥ 3:1 Kontrast; Hinweis „ungewürzter Essig“ in SPEC k.
+- **Testergebnis:** 64 von 64 bestanden (53 Rechenfälle, 4 Konfigurationstests,
+  7 Oberflächentests), lokal im Browser, 2026-12-07.
 
 ## Lokal starten
 
@@ -40,17 +38,19 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
 
 ## Offen
 
-- Erneutes Review durch Codex.
-- Startwerte (inkl. Würzung) mit echtem Reis prüfen, ggf. in `public/rezeptdaten.js`
-  anpassen und die Testerwartungen in `tests/tests.html` mitziehen.
-- Phase 2b: PWA (Manifest, Icon, Service Worker) und Veröffentlichung – nur nach Freigabe.
-  Manifest-Start-URL und Service-Worker-Geltungsbereich an den Veröffentlichungsort anpassen.
+- Startwerte (Wasser, Zeiten, Portionen, Würzung, Kleinmengen-Schwelle 50 g) in der Küche prüfen.
+- Phase 2b: PWA und Veröffentlichung – nur nach Freigabe. Hinweise aus Review 2:
+  - Manifest-`start_url` und Service-Worker-Scope relativ zum veröffentlichten `public/`.
+  - HTML, `rezeptdaten.js`, `rechner.js`, `app.js`, `style.css` als **eine** Cache-Version
+    (kein gemischter Cache aus alten Daten und neuem Code).
+  - Abnahme: Offline-Kaltstart vom Home-Bildschirm **und** Update einer bereits
+    installierten Vorgängerversion.
+  - Fokus-Darstellung auf älteren iOS-Versionen prüfen (`:focus-visible` erst ab Safari 15.4).
 
 ## Bekannte Probleme
 
-- Alle Wassermengen, Kochfaktoren, Zeiten, Portionsgrößen und Würzmengen sind ungeprüfte Startwerte.
-- Festlegungen über die ursprüngliche Vorgabe hinaus: Portionen außerhalb der
-  0,5er-Schritte → Hinweis; Obergrenzen 10000 g / 50 Portionen; max. zwei Nachkommastellen.
-- Auf einem echten iPhone (VoiceOver, Bildschirmtastatur, Safe Area) noch nicht getestet.
-- Beim Wechsel der Essig-Auswahl wird die Ausgabe neu aufgebaut; der Fokus wird
-  auf die gewählte Option zurückgesetzt, Bildschirmleser lesen die Ausgabe ggf. erneut vor.
+- Alle Mengen, Zeiten und Würzwerte sind ungeprüfte Startwerte. Garzeiten skalieren
+  nicht mit der Menge (bei sehr großen Mengen ggf. unpassend).
+- Auf einem echten iPhone nicht getestet: VoiceOver-Ansagen, Wisch-/Pfeilnavigation
+  in der Essig-Auswahl, Bildschirmtastatur, Safe Area.
+- `favicon.ico` fehlt (404 in der Konsole) – kommt mit dem Icon in Phase 2b.

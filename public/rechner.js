@@ -9,7 +9,7 @@ const HINWEISE = {
   keineZahl: "Bitte gib eine Zahl ein, z. B. 250 oder 1,5.",
   nichtPositiv: "Bitte gib eine Menge größer als 0 ein.",
   nachkommastellen: "Bitte gib höchstens zwei Nachkommastellen ein.",
-  portionsSchritt: "Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5.",
+  portionsSchritt: "Portionen gehen in {schritt}er-Schritten, z. B. 1 oder {beispiel}.",
   zuGrossGramm: "Das passt in keinen Topf. Bitte höchstens {max} g gekochten Reis eingeben.",
   zuGrossPortionen: "Das passt in keinen Topf. Bitte höchstens {max} Portionen eingeben.",
   zuKlein: "Diese Menge ist zu klein. Gib mindestens {min} g gekochten Reis ein.",
@@ -51,14 +51,23 @@ function leseEingabe(text) {
 
   const hundertstel =
     Number(ganzerTeil || "0") * 100 + Number(nachkomma.slice(0, 2).padEnd(2, "0"));
-  if (treffer[1] === "-") return { hinweis: HINWEISE.nichtPositiv };
+  // Negativ nur mit mindestens einer Ziffer ≠ 0 (auch hinter der 2. Nachkommastelle).
+  const istNegativ = treffer[1] === "-" && /[1-9]/.test(ganzerTeil + nachkomma);
+  if (istNegativ) return { hinweis: HINWEISE.nichtPositiv };
   if (nachkomma.length > 2) return { hinweis: HINWEISE.nachkommastellen };
   if (hundertstel === 0) return { hinweis: HINWEISE.nichtPositiv };
   return { hundertstel };
 }
 
+// Kleinste Eingabe (in Hundertstel g gekochter Reis), die nach e) mindestens
+// einen Rundungsschritt Trockenreis ergibt: eingabe ≥ kochfaktor × rundung / 2.
 function kleinsteGekochteMenge(sorte) {
-  return Math.ceil((alsHundertstel(sorte.kochfaktor) * REZEPTDATEN.rundung.reisGramm) / 200);
+  return Math.ceil((alsHundertstel(sorte.kochfaktor) * REZEPTDATEN.rundung.reisGramm) / 2);
+}
+
+// Gilt ein Schritt bzw. eine Kachel für diese Sorte? (gleiche Bedingung für beide)
+function giltFuerSorte(eintrag, sorte) {
+  return !eintrag.nurBeiEinweichen || sorte.einweichzeitMinuten > 0;
 }
 
 function erstelleUeberschrift(sorte, modus, hundertstel, portionsArt) {
@@ -79,16 +88,15 @@ function platzhalterWerte(sorte, reisGramm, wasserMilliliter) {
 }
 
 function erstelleSchritte(sorte, werte) {
-  return sorte.schritte.map((schritt) => {
-    const vorlage =
-      typeof schritt === "string" ? REZEPTDATEN.standardSchritte[schritt] : schritt;
-    return { titel: vorlage.titel, text: fuelleVorlage(vorlage.text, werte) };
-  });
+  return sorte.schritte
+    .map((schritt) => (typeof schritt === "string" ? REZEPTDATEN.standardSchritte[schritt] : schritt))
+    .filter((vorlage) => giltFuerSorte(vorlage, sorte))
+    .map((vorlage) => ({ titel: vorlage.titel, text: fuelleVorlage(vorlage.text, werte) }));
 }
 
 function erstelleUeberblick(sorte, werte) {
   return REZEPTDATEN.ueberblick
-    .filter((kachel) => !kachel.nurBeiEinweichen || sorte.einweichzeitMinuten > 0)
+    .filter((kachel) => giltFuerSorte(kachel, sorte))
     .map((kachel) => ({
       titel: kachel.titel,
       wert: fuelleVorlage(kachel.wert, werte),
@@ -98,21 +106,34 @@ function erstelleUeberblick(sorte, werte) {
     }));
 }
 
+// Unter wuerzung.mindestReisGramm wird die Würzung für die Mindestmenge
+// berechnet und ein Anteil (auf 10 % gerundet) zum Verwenden genannt.
 function erstelleWuerzung(sorte, reisGramm, gewuenschteVariante) {
-  if (!sorte.wuerzung) return null;
-  const varianten = sorte.wuerzung.varianten;
+  const wuerzung = sorte.wuerzung;
+  if (!wuerzung) return null;
+  const varianten = wuerzung.varianten;
   const gewaehlt = gewuenschteVariante in varianten
     ? gewuenschteVariante
     : Object.keys(varianten)[0];
+  const variante = varianten[gewaehlt];
+  const istKleinmenge = reisGramm < wuerzung.mindestReisGramm;
+  const bezugsGramm = istKleinmenge ? wuerzung.mindestReisGramm : reisGramm;
+  const kleinmengenHinweis = istKleinmenge
+    ? fuelleVorlage(wuerzung.kleinmengenText, {
+        mindest: wuerzung.mindestReisGramm,
+        anteil: 10 * rundeBruch(reisGramm * 10, wuerzung.mindestReisGramm),
+      })
+    : "";
   return {
-    varianten: Object.entries(varianten).map(([schluessel, v]) => ({ schluessel, name: v.name })),
+    varianten: Object.entries(varianten).map(([schluessel, eintrag]) => ({ schluessel, name: eintrag.name })),
     gewaehlt,
-    zutaten: varianten[gewaehlt].zutaten.map((zutat) => ({
-      name: zutat.name,
+    zutaten: variante.zutaten.map((zutat) => ({
+      name: zutat.essig ? variante.name : zutat.name,
       einheit: zutat.einheit,
-      menge: Math.max(1, rundeBruch(reisGramm * alsHundertstel(zutat.proHundertGramm), 10000)),
+      menge: Math.max(1, rundeBruch(bezugsGramm * alsHundertstel(zutat.proHundertGramm), 10000)),
     })),
-    anleitung: sorte.wuerzung.anleitung,
+    kleinmengenHinweis,
+    anleitung: wuerzung.anleitung,
   };
 }
 
@@ -131,25 +152,35 @@ function berechneRezept(anfrage) {
 
   let reisGramm;
   if (anfrage.modus === "portionen") {
-    if (!(eingabe <= grenzen.portionenMax * 100)) {
-      return { hinweis: fuelleVorlage(HINWEISE.zuGrossPortionen, { max: grenzen.portionenMax }) };
+    if (!(eingabe <= alsHundertstel(grenzen.portionenMax))) {
+      return { hinweis: fuelleVorlage(HINWEISE.zuGrossPortionen, {
+        max: formatiereHundertstel(alsHundertstel(grenzen.portionenMax)),
+      }) };
     }
-    if (eingabe % alsHundertstel(REZEPTDATEN.portionsSchritt) !== 0) {
-      return { hinweis: HINWEISE.portionsSchritt };
+    const schritt = alsHundertstel(REZEPTDATEN.portionsSchritt);
+    if (eingabe % schritt !== 0) {
+      return { hinweis: fuelleVorlage(HINWEISE.portionsSchritt, {
+        schritt: formatiereHundertstel(schritt),
+        beispiel: formatiereHundertstel(100 + schritt),
+      }) };
     }
     const grammProPortion = REZEPTDATEN.portionen[anfrage.portionsArt].grammTrocken;
     reisGramm = rundung.reisGramm *
       rundeBruch(eingabe * alsHundertstel(grammProPortion), 10000 * rundung.reisGramm);
   } else {
-    if (!(eingabe <= grenzen.grammGekochtMax * 100)) {
-      return { hinweis: fuelleVorlage(HINWEISE.zuGrossGramm, { max: grenzen.grammGekochtMax }) };
+    if (!(eingabe <= alsHundertstel(grenzen.grammGekochtMax))) {
+      return { hinweis: fuelleVorlage(HINWEISE.zuGrossGramm, {
+        max: formatiereHundertstel(alsHundertstel(grenzen.grammGekochtMax)),
+      }) };
     }
     reisGramm = rundung.reisGramm *
       rundeBruch(eingabe, alsHundertstel(sorte.kochfaktor) * rundung.reisGramm);
   }
 
   if (reisGramm === 0) {
-    return { hinweis: fuelleVorlage(HINWEISE.zuKlein, { min: kleinsteGekochteMenge(sorte) }) };
+    return { hinweis: fuelleVorlage(HINWEISE.zuKlein, {
+      min: formatiereHundertstel(kleinsteGekochteMenge(sorte)),
+    }) };
   }
 
   const wasserMilliliter = rundung.wasserMilliliter *

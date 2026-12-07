@@ -59,6 +59,11 @@ const REZEPTDATEN = {
       titel: "Ruhen",
       text: "Topf vom Herd nehmen und {ruhezeit} Minuten geschlossen ruhen lassen.",
     },
+    einweichen: {
+      titel: "Einweichen",
+      text: "Den Reis {einweichzeit} Minuten in kaltem Wasser einweichen, dann in einem Sieb gut abtropfen lassen.",
+      nurBeiEinweichen: true, // entfällt bei Einweichzeit 0 – wie die Überblick-Kachel
+    },
     auflockern: {
       titel: "Servieren",
       text: "Mit einer Gabel auflockern.",
@@ -78,10 +83,7 @@ const REZEPTDATEN = {
           titel: "Waschen",
           text: "{reis} g Reis in einem Sieb unter kaltem Wasser spülen, bis das Wasser fast klar ist (ca. 3×).",
         },
-        {
-          titel: "Einweichen",
-          text: "Den Reis {einweichzeit} Minuten in kaltem Wasser einweichen, dann gut abtropfen lassen.",
-        },
+        "einweichen",
         "aufkochen",
         "hitzeReduzieren",
         "deckel",
@@ -101,8 +103,9 @@ const REZEPTDATEN = {
       schritte: [
         {
           titel: "Waschen",
-          text: "{reis} g Reis in einem Sieb kurz unter kaltem Wasser spülen (2–3×), gut abtropfen lassen. Nicht einweichen.",
+          text: "{reis} g Reis in einem Sieb kurz unter kaltem Wasser spülen (2–3×), gut abtropfen lassen.",
         },
+        "einweichen",
         "aufkochen",
         "hitzeReduzieren",
         "deckel",
@@ -124,10 +127,7 @@ const REZEPTDATEN = {
           titel: "Waschen",
           text: "{reis} g Reis in einer Schüssel mit kaltem Wasser waschen, dabei mit der Hand bewegen; Wasser abgießen und wiederholen, bis es klar ist (4–5×).",
         },
-        {
-          titel: "Einweichen",
-          text: "Den Reis {einweichzeit} Minuten in kaltem Wasser einweichen, dann in einem Sieb gut abtropfen lassen.",
-        },
+        "einweichen",
         "aufkochen",
         {
           titel: "Hitze reduzieren",
@@ -141,15 +141,19 @@ const REZEPTDATEN = {
           text: "Vorsichtig mit einem angefeuchteten Spatel auflockern.",
         },
       ],
-      // Würzung pro 100 g trockenem Reis (Startwerte); erste Variante = Standard
+      // Würzung pro 100 g trockenem Reis (Startwerte); erste Variante = Standard.
+      // Zutat mit essig: true heißt wie die Variante.
       wuerzung: {
+        // Unter dieser Reismenge: Würzung für mindestReisGramm anrühren, anteilig verwenden
+        mindestReisGramm: 50,
+        kleinmengenText: "Kleine Menge: Würzung für {mindest} g Reis anrühren und davon etwa {anteil} % verwenden.",
         anleitung:
           "Essig, Zucker und Salz in einem kleinen Topf erwärmen, bis sich alles gelöst hat (nicht kochen). Nach dem Ruhen über den heißen Reis träufeln und mit einem Spatel vorsichtig unterheben.",
         varianten: {
           reisessig: {
             name: "Reisessig",
             zutaten: [
-              { name: "Reisessig", einheit: "ml", proHundertGramm: 20 },
+              { essig: true, einheit: "ml", proHundertGramm: 20 },
               { name: "Zucker", einheit: "g", proHundertGramm: 7 },
               { name: "Salz", einheit: "g", proHundertGramm: 2 },
             ],
@@ -157,7 +161,7 @@ const REZEPTDATEN = {
           weinessig: {
             name: "Weinessig",
             zutaten: [
-              { name: "Weinessig", einheit: "ml", proHundertGramm: 15 },
+              { essig: true, einheit: "ml", proHundertGramm: 15 },
               { name: "Zucker", einheit: "g", proHundertGramm: 8 },
               { name: "Salz", einheit: "g", proHundertGramm: 2 },
             ],

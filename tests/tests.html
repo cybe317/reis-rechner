@@ -22,6 +22,11 @@
     <thead><tr><th>#</th><th>Anfrage</th><th>Erwartet</th><th>Ergebnis</th></tr></thead>
     <tbody id="rechenzeilen"></tbody>
   </table>
+  <h2>Konfigurationstests (geänderte Rezeptdaten)</h2>
+  <table>
+    <thead><tr><th>#</th><th>Änderung</th><th>Abweichungen</th></tr></thead>
+    <tbody id="konfigurationszeilen"></tbody>
+  </table>
   <h2>Oberflächentests</h2>
   <table>
     <thead><tr><th>#</th><th>Ablauf</th><th>Abweichungen</th></tr></thead>
@@ -40,9 +45,14 @@
       schritt: "Portionen gehen in 0,5er-Schritten, z. B. 1 oder 1,5.",
       maxGramm: "Das passt in keinen Topf. Bitte höchstens 10000 g gekochten Reis eingeben.",
       maxPortionen: "Das passt in keinen Topf. Bitte höchstens 50 Portionen eingeben.",
-      klein7: "Diese Menge ist zu klein. Gib mindestens 7 g gekochten Reis ein.",
-      klein6: "Diese Menge ist zu klein. Gib mindestens 6 g gekochten Reis ein.",
+      kleinBasmati: "Diese Menge ist zu klein. Gib mindestens 6,25 g gekochten Reis ein.",
+      kleinJasmin: "Diese Menge ist zu klein. Gib mindestens 5,75 g gekochten Reis ein.",
+      kleinSushi: "Diese Menge ist zu klein. Gib mindestens 5,5 g gekochten Reis ein.",
     };
+    const kleinmenge = (anteil) =>
+      `Kleine Menge: Würzung für 50 g Reis anrühren und davon etwa ${anteil} % verwenden.`;
+    const SCHRITTE_JASMIN = "Waschen|Aufkochen|Hitze reduzieren|Deckel|Garen|Ruhen|Servieren";
+    const SCHRITTE_SUSHI = "Waschen|Einweichen|Aufkochen|Hitze reduzieren|Deckel|Garen|Ruhen|Servieren";
 
     // art: b = Beilage, h = Hauptgericht
     const rechenfaelle = [
@@ -58,7 +68,7 @@
       [10, "jasmin", "gramm", "", "abc", { hinweis: H.zahl }],
       [11, "sushi", "gramm", "", "-200", { hinweis: H.positiv }],
       [12, "basmati", "portionen", "b", "0", { hinweis: H.positiv }],
-      [13, "basmati", "gramm", "", "5", { hinweis: H.klein7 }],
+      [13, "basmati", "gramm", "", "5", { hinweis: H.kleinBasmati }],
       [14, "sushi", "gramm", "", "6", { reis: 5, wasser: 10 }],
       [15, "jasmin", "portionen", "h", "1,3", { hinweis: H.schritt }],
       [16, "basmati", "gramm", "", "  500 ", { reis: 200, wasser: 300 }],
@@ -67,7 +77,7 @@
       [19, "basmati", "portionen", "b", ",5", { reis: 35, wasser: 50, kopf: "Basmati · 0,5 Portionen Beilage" }],
       [20, "basmati", "portionen", "b", "2,", { reis: 140, wasser: 210, kopf: "Basmati · 2 Portionen Beilage" }],
       [21, "jasmin", "gramm", "", "0500,00", { reis: 215, wasser: 300, kopf: "Jasmin · 500 g gekochter Reis" }],
-      [22, "basmati", "gramm", "", "6,24", { hinweis: H.klein7 }],
+      [22, "basmati", "gramm", "", "6,24", { hinweis: H.kleinBasmati }],
       [23, "basmati", "gramm", "", "6,25", { reis: 5, wasser: 10 }],
       [24, "basmati", "portionen", "b", "1,0000000001", { hinweis: H.nachkomma }],
       [25, "basmati", "portionen", "b", "1,01", { hinweis: H.schritt }],
@@ -77,33 +87,58 @@
       [29, "basmati", "portionen", "h", "50", { reis: 6000, wasser: 9000 }],
       [30, "basmati", "portionen", "h", "50,5", { hinweis: H.maxPortionen }],
       [31, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "reisessig",
-        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz" }],
+        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz", kleinmenge: "" }],
       [32, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "weinessig",
-        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz" }],
+        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz", kleinmenge: "" }],
       [33, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "reisessig",
-        wuerzung: "1 ml Reisessig, 1 g Zucker, 1 g Salz" }],
+        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(10) }],
       [34, "basmati", "gramm", "", "500", { reis: 200, wasser: 300, wuerzung: "" }],
-      [35, "jasmin", "gramm", "", "500", { reis: 215, wasser: 300,
+      [35, "jasmin", "gramm", "", "500", { reis: 215, wasser: 300, schritte: SCHRITTE_JASMIN,
         ueberblick: "Aufkochen hohe Hitze ohne Deckel | Garen 12 min kleinste Stufe Deckel drauf | Ruhen 10 min vom Herd Deckel zu lassen" }],
+      [36, "jasmin", "gramm", "", "-1a", { hinweis: H.zahl }],
+      [37, "basmati", "gramm", "", "-0.001", { hinweis: H.positiv }],
+      [38, "basmati", "gramm", "", "-0.000", { hinweis: H.nachkomma }],
+      [39, "basmati", "gramm", "", "-0.00", { hinweis: H.positiv }],
+      [40, "basmati", "portionen", "b", "50,01", { hinweis: H.maxPortionen }],
+      [41, "sushi", "gramm", "", "9".repeat(310) + ".000", { hinweis: H.nachkomma }],
+      [42, "basmati", "gramm", "", "18,74", { reis: 5, wasser: 10 }],
+      [43, "basmati", "gramm", "", "18,76", { reis: 10, wasser: 20 }],
+      [44, "sushi", "gramm", "", "110", { reis: 50, wasser: 60, essig: "reisessig",
+        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: "" }],
+      [45, "sushi", "gramm", "", "99", { reis: 45, wasser: 50, essig: "reisessig",
+        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(90) }],
+      [46, "sushi", "portionen", "b", "0,5", { reis: 35, wasser: 40, essig: "weinessig",
+        wuerzung: "8 ml Weinessig, 4 g Zucker, 1 g Salz", kleinmenge: kleinmenge(70) }],
+      [47, "jasmin", "gramm", "", "5,74", { hinweis: H.kleinJasmin }],
+      [48, "jasmin", "gramm", "", "5,75", { reis: 5, wasser: 10 }],
+      [49, "sushi", "gramm", "", "5,49", { hinweis: H.kleinSushi }],
+      [50, "sushi", "gramm", "", "5,5", { reis: 5, wasser: 10 }],
+      [51, "basmati", "portionen", "h", "1.00", { reis: 120, wasser: 180, kopf: "Basmati · 1 Portion Hauptgericht" }],
+      [52, "basmati", "portionen", "h", "1.000", { hinweis: H.nachkomma }],
+      [53, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, schritte: SCHRITTE_SUSHI }],
     ];
 
     const ARTEN = { b: "beilage", h: "hauptgericht" };
 
     function wuerzungText(ergebnis) {
       if (!ergebnis.wuerzung) return "";
-      return ergebnis.wuerzung.zutaten.map((z) => `${z.menge} ${z.einheit} ${z.name}`).join(", ");
+      return ergebnis.wuerzung.zutaten.map((zutat) => `${zutat.menge} ${zutat.einheit} ${zutat.name}`).join(", ");
     }
 
     function ueberblickText(ergebnis) {
       return ergebnis.ueberblick
-        .map((k) => [k.titel, k.wert, k.zusatz, k.deckelText].filter(Boolean).join(" "))
+        .map((kachel) => [kachel.titel, kachel.wert, kachel.zusatz, kachel.deckelText].filter(Boolean).join(" "))
         .join(" | ");
     }
+
+    const schrittTitel = (ergebnis) => ergebnis.schritte.map((schritt) => schritt.titel).join("|");
 
     function beschreibe(ergebnis) {
       if (ergebnis.hinweis) return `Hinweis: ${ergebnis.hinweis}`;
       return `${ergebnis.reisGramm} g / ${ergebnis.wasserMilliliter} ml – „${ergebnis.ueberschrift}“`
         + ` – Würzung: ${wuerzungText(ergebnis) || "keine"}`
+        + (ergebnis.wuerzung?.kleinmengenHinweis ? ` (${ergebnis.wuerzung.kleinmengenHinweis})` : "")
+        + ` – Schritte: ${schrittTitel(ergebnis)}`
         + ` – Überblick: ${ueberblickText(ergebnis)}`;
     }
 
@@ -114,31 +149,39 @@
         && ergebnis.wasserMilliliter === erwartet.wasser
         && (erwartet.kopf === undefined || ergebnis.ueberschrift === erwartet.kopf)
         && (erwartet.wuerzung === undefined || wuerzungText(ergebnis) === erwartet.wuerzung)
+        && (erwartet.kleinmenge === undefined || ergebnis.wuerzung.kleinmengenHinweis === erwartet.kleinmenge)
+        && (erwartet.schritte === undefined || schrittTitel(ergebnis) === erwartet.schritte)
         && (erwartet.ueberblick === undefined || ueberblickText(ergebnis) === erwartet.ueberblick)
         && ergebnis.schritte.length > 0;
     }
 
-    function zeile(tbody, ok, zellen) {
-      const tr = document.createElement("tr");
-      tr.className = ok ? "ok" : "fehler";
+    function zeile(tabellenkoerper, ok, zellen) {
+      const zeilenElement = document.createElement("tr");
+      zeilenElement.className = ok ? "ok" : "fehler";
       zellen.forEach((inhalt) => {
-        const td = document.createElement("td");
-        td.textContent = inhalt;
-        tr.append(td);
+        const zelle = document.createElement("td");
+        zelle.textContent = inhalt;
+        zeilenElement.append(zelle);
       });
-      tbody.append(tr);
+      tabellenkoerper.append(zeilenElement);
+    }
+
+    function vergleiche(abweichungen, name, ist, soll) {
+      const istText = JSON.stringify(ist);
+      const sollText = JSON.stringify(soll);
+      if (istText !== sollText) abweichungen.push(`${name}: ist ${istText}, soll ${sollText}`);
     }
 
     let bestanden = 0;
     let gesamt = 0;
+    function zaehle(ok) { gesamt++; if (ok) bestanden++; }
 
     for (const [nr, sorte, modus, art, eingabe, erwartet] of rechenfaelle) {
       const ergebnis = berechneRezept({
         sorte, modus, portionsArt: ARTEN[art] ?? "beilage", eingabe, essig: erwartet.essig,
       });
       const ok = pruefeRechenfall(erwartet, ergebnis);
-      gesamt++;
-      if (ok) bestanden++;
+      zaehle(ok);
       const anzeigeEingabe = eingabe.length > 20 ? `${eingabe.slice(0, 12)}… (${eingabe.length} Zeichen)` : eingabe;
       zeile(document.getElementById("rechenzeilen"), ok, [
         nr,
@@ -148,11 +191,66 @@
       ]);
     }
 
+    // ---------- Konfigurationstests: Rezeptdaten vorübergehend ändern ----------
+
+    const rechne = (sorte, modus, eingabe, weiteres = {}) =>
+      berechneRezept({ sorte, modus, portionsArt: "beilage", eingabe, ...weiteres });
+
+    const konfigurationstests = [
+      ["K1", "Jasmin-Einweichzeit 0 → 10 min: Kachel und Schritt erscheinen gemeinsam",
+        (daten) => { daten.sorten.jasmin.einweichzeitMinuten = 10; },
+        (abweichungen) => {
+          const ergebnis = rechne("jasmin", "gramm", "500");
+          vergleiche(abweichungen, "Kachel", ergebnis.ueberblick[0].titel + " " + ergebnis.ueberblick[0].wert, "Einweichen 10 min");
+          vergleiche(abweichungen, "Schritt", ergebnis.schritte[1].text,
+            "Den Reis 10 Minuten in kaltem Wasser einweichen, dann in einem Sieb gut abtropfen lassen.");
+          vergleiche(abweichungen, "kein Widerspruch", ergebnis.schritte.some((schritt) => /nicht einweichen/i.test(schritt.text)), false);
+        }],
+      ["K2", "Portionsschritt 0,5 → 0,25: Meldung nennt den neuen Schritt",
+        (daten) => { daten.portionsSchritt = 0.25; },
+        (abweichungen) => {
+          vergleiche(abweichungen, "1,3", rechne("basmati", "portionen", "1,3").hinweis,
+            "Portionen gehen in 0,25er-Schritten, z. B. 1 oder 1,25.");
+          vergleiche(abweichungen, "1,25", rechne("basmati", "portionen", "1,25").reisGramm, 90);
+        }],
+      ["K3", "Variante Reisessig umbenannt: Auswahl und Zutat heißen gleich",
+        (daten) => { daten.sorten.sushi.wuerzung.varianten.reisessig.name = "Naturreisessig"; },
+        (abweichungen) => {
+          const wuerzung = rechne("sushi", "gramm", "500").wuerzung;
+          vergleiche(abweichungen, "Auswahl", wuerzung.varianten[0].name, "Naturreisessig");
+          vergleiche(abweichungen, "Zutat", wuerzung.zutaten[0].name, "Naturreisessig");
+        }],
+      ["K4", "Dezimale Obergrenze 9900,05 g wird exakt eingehalten",
+        (daten) => { daten.grenzen.grammGekochtMax = 9900.05; },
+        (abweichungen) => {
+          vergleiche(abweichungen, "9900,04", rechne("basmati", "gramm", "9900,04").hinweis, undefined);
+          vergleiche(abweichungen, "9900,05", rechne("basmati", "gramm", "9900,05").hinweis, undefined);
+          vergleiche(abweichungen, "9900,06", rechne("basmati", "gramm", "9900,06").hinweis,
+            "Das passt in keinen Topf. Bitte höchstens 9900,05 g gekochten Reis eingeben.");
+        }],
+    ];
+
+    for (const [nr, beschreibung, aendere, pruefe] of konfigurationstests) {
+      const sicherung = structuredClone(REZEPTDATEN);
+      const abweichungen = [];
+      try {
+        aendere(REZEPTDATEN);
+        pruefe(abweichungen);
+      } catch (fehler) {
+        abweichungen.push(String(fehler));
+      } finally {
+        Object.assign(REZEPTDATEN, structuredClone(sicherung));
+      }
+      const ok = abweichungen.length === 0;
+      zaehle(ok);
+      zeile(document.getElementById("konfigurationszeilen"), ok, [nr, beschreibung, abweichungen.join("\n") || "–"]);
+    }
+
     // ---------- Oberflächentests in der echten Seite ----------
 
     const BEISPIEL_SCHRITTE = [
       "Waschen: 240 g Reis in einem Sieb unter kaltem Wasser spülen, bis das Wasser fast klar ist (ca. 3×).",
-      "Einweichen: Den Reis 20 Minuten in kaltem Wasser einweichen, dann gut abtropfen lassen.",
+      "Einweichen: Den Reis 20 Minuten in kaltem Wasser einweichen, dann in einem Sieb gut abtropfen lassen.",
       "Aufkochen: Reis und 360 ml Wasser in einen Topf mit passendem Deckel geben und ohne Deckel bei hoher Hitze aufkochen.",
       "Hitze reduzieren: Sobald es sprudelnd kocht, einmal umrühren und die Hitze auf die niedrigste Stufe stellen.",
       "Deckel: Deckel auflegen und ab jetzt nicht mehr öffnen.",
@@ -169,105 +267,139 @@
 
     const pause = () => new Promise((fertig) => setTimeout(fertig, 0));
 
-    function oberflaeche(fenster) {
-      const doc = fenster.document;
-      const ausgabe = doc.getElementById("ausgabe");
+    function bedienung(fenster) {
+      const dokument = fenster.document;
+      const ausgabe = dokument.getElementById("ausgabe");
+      const status = dokument.getElementById("status");
       const waehle = async (name, wert) => {
-        const feld = doc.querySelector(`input[name="${name}"][value="${wert}"]`);
-        if (!feld.checked) feld.click();
+        dokument.querySelector(`input[name="${name}"][value="${wert}"]`).click();
         await pause();
       };
       const tippe = async (text) => {
-        const feld = doc.getElementById("menge");
+        const feld = dokument.getElementById("menge");
         feld.value = text;
         feld.dispatchEvent(new fenster.Event("input", { bubbles: true }));
         await pause();
       };
+      const aktualisierungen = () => Number(ausgabe.dataset.aktualisierungen || 0);
+      const wuerzungsAbschnitt = () => ausgabe.querySelector(".wuerzung");
       const lies = () => ({
         kopf: ausgabe.querySelector(".rezeptkopf")?.textContent ?? null,
         reis: ausgabe.querySelector('[data-feld="reis"]')?.textContent ?? null,
         wasser: ausgabe.querySelector('[data-feld="wasser"]')?.textContent ?? null,
         hinweis: ausgabe.querySelector(".hinweis")?.textContent ?? null,
-        schritte: [...ausgabe.querySelectorAll(".schritte li")].map((li) => li.textContent),
-        ueberblick: [...ausgabe.querySelectorAll(".kachel")].map((k) =>
-          [...k.children].map((kind) => kind.textContent).join("|")),
-        wuerzungSichtbar: !!ausgabe.querySelector(".wuerzung:not([hidden])"),
-        zutaten: [...ausgabe.querySelectorAll(".zutaten .menge")].map((m) =>
-          `${m.querySelector("dd").textContent} ${m.querySelector("dt").textContent}`),
+        schritte: [...ausgabe.querySelectorAll(".schritte li")].map((eintrag) => eintrag.textContent),
+        ueberblick: [...ausgabe.querySelectorAll(".kachel")].map((kachel) =>
+          [...kachel.children].map((kind) => kind.textContent).join("|")),
+        wuerzungSichtbar: !!wuerzungsAbschnitt()
+          && fenster.getComputedStyle(wuerzungsAbschnitt()).display !== "none",
+        zutaten: [...ausgabe.querySelectorAll(".zutaten .menge")].map((menge) =>
+          `${menge.querySelector("dd").textContent} ${menge.querySelector("dt").textContent}`),
         fussnote: ausgabe.querySelector(".fussnote")?.textContent ?? null,
+        status: status.textContent,
         textLaenge: ausgabe.textContent.length,
       });
-      return { doc, ausgabe, waehle, tippe, lies };
-    }
-
-    function vergleiche(abweichungen, name, ist, soll) {
-      const a = JSON.stringify(ist);
-      const b = JSON.stringify(soll);
-      if (a !== b) abweichungen.push(`${name}: ist ${a}, soll ${b}`);
+      return { dokument, ausgabe, waehle, tippe, lies, aktualisierungen };
     }
 
     const oberflaechentests = [
-      ["O1", "Basmati, Portionen, Hauptgericht, 2 → Beispielrezept aus SPEC c)", async (o, abw) => {
-        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
-        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
-        const z = o.lies();
-        vergleiche(abw, "Kopf", z.kopf, "Basmati · 2 Portionen Hauptgericht");
-        vergleiche(abw, "Reis", z.reis, "240");
-        vergleiche(abw, "Wasser", z.wasser, "360");
-        vergleiche(abw, "Überblick", z.ueberblick, BEISPIEL_UEBERBLICK);
-        vergleiche(abw, "Schritte", z.schritte, BEISPIEL_SCHRITTE);
-        vergleiche(abw, "Fußnote", z.fussnote, "Wassermenge und Zeiten sind Startwerte – bitte mit deinem Reis prüfen.");
-        vergleiche(abw, "Würzung sichtbar", z.wuerzungSichtbar, false);
+      ["O1", "Basmati, Portionen, Hauptgericht, 2 → Beispielrezept aus SPEC c)", async (seite, abweichungen) => {
+        await seite.waehle("sorte", "basmati"); await seite.waehle("modus", "portionen");
+        await seite.waehle("portionsart", "hauptgericht"); await seite.tippe("2");
+        const zustand = seite.lies();
+        vergleiche(abweichungen, "Kopf", zustand.kopf, "Basmati · 2 Portionen Hauptgericht");
+        vergleiche(abweichungen, "Reis", zustand.reis, "240");
+        vergleiche(abweichungen, "Wasser", zustand.wasser, "360");
+        vergleiche(abweichungen, "Überblick", zustand.ueberblick, BEISPIEL_UEBERBLICK);
+        vergleiche(abweichungen, "Schritte", zustand.schritte, BEISPIEL_SCHRITTE);
+        vergleiche(abweichungen, "Fußnote", zustand.fussnote, "Wassermenge und Zeiten sind Startwerte – bitte mit deinem Reis prüfen.");
+        vergleiche(abweichungen, "Würzung sichtbar", zustand.wuerzungSichtbar, false);
+        vergleiche(abweichungen, "Ansage", zustand.status, "240 g Reis, 360 ml Wasser");
       }],
-      ["O2", "Basmati, Gramm 500 → abc: Rezept verschwindet", async (o, abw) => {
-        await o.waehle("sorte", "basmati"); await o.waehle("modus", "gramm"); await o.tippe("500");
-        vergleiche(abw, "vorher Reis", o.lies().reis, "200");
-        await o.tippe("abc");
-        const z = o.lies();
-        vergleiche(abw, "Hinweis", z.hinweis, H.zahl);
-        vergleiche(abw, "Kopf weg", z.kopf, null);
-        vergleiche(abw, "Schritte weg", z.schritte.length, 0);
-        vergleiche(abw, "nur Hinweistext", z.textLaenge, H.zahl.length);
+      ["O2", "Basmati, Gramm 500 → abc: Rezept verschwindet", async (seite, abweichungen) => {
+        await seite.waehle("sorte", "basmati"); await seite.waehle("modus", "gramm"); await seite.tippe("500");
+        vergleiche(abweichungen, "vorher Reis", seite.lies().reis, "200");
+        await seite.tippe("abc");
+        const zustand = seite.lies();
+        vergleiche(abweichungen, "Hinweis", zustand.hinweis, H.zahl);
+        vergleiche(abweichungen, "Kopf weg", zustand.kopf, null);
+        vergleiche(abweichungen, "Schritte weg", zustand.schritte.length, 0);
+        vergleiche(abweichungen, "nur Hinweistext", zustand.textLaenge, H.zahl.length);
+        vergleiche(abweichungen, "Ansage", zustand.status, H.zahl);
       }],
-      ["O3", "Portionen, Beilage, 2: Sorte → Sushi, Art → Hauptgericht, Modus → Gramm", async (o, abw) => {
-        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
-        await o.waehle("portionsart", "beilage"); await o.tippe("2");
-        vergleiche(abw, "Basmati Beilage", [o.lies().reis, o.lies().wasser], ["140", "210"]);
-        await o.waehle("sorte", "sushi");
-        vergleiche(abw, "Sushi Beilage", [o.lies().reis, o.lies().wasser], ["140", "170"]);
-        await o.waehle("portionsart", "hauptgericht");
-        vergleiche(abw, "Sushi Hauptgericht", [o.lies().reis, o.lies().wasser], ["240", "290"]);
-        await o.waehle("modus", "gramm");
-        vergleiche(abw, "Sushi Gramm 2", o.lies().hinweis, H.klein6);
+      ["O3", "Portionen, Beilage, 2: Sorte → Sushi, Art → Hauptgericht, Modus → Gramm", async (seite, abweichungen) => {
+        await seite.waehle("sorte", "basmati"); await seite.waehle("modus", "portionen");
+        await seite.waehle("portionsart", "beilage"); await seite.tippe("2");
+        vergleiche(abweichungen, "Basmati Beilage", [seite.lies().reis, seite.lies().wasser], ["140", "210"]);
+        await seite.waehle("sorte", "sushi");
+        vergleiche(abweichungen, "Sushi Beilage", [seite.lies().reis, seite.lies().wasser], ["140", "170"]);
+        await seite.waehle("portionsart", "hauptgericht");
+        vergleiche(abweichungen, "Sushi Hauptgericht", [seite.lies().reis, seite.lies().wasser], ["240", "290"]);
+        await seite.waehle("modus", "gramm");
+        vergleiche(abweichungen, "Sushi Gramm 2", seite.lies().hinweis, H.kleinSushi);
       }],
-      ["O4", "Sushi, Hauptgericht, 2: Reisessig → Weinessig, dann Eingabe 3", async (o, abw) => {
-        await o.waehle("sorte", "sushi"); await o.waehle("modus", "portionen");
-        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
-        vergleiche(abw, "Reisessig", o.lies().zutaten, ["48 ml Reisessig", "17 g Zucker", "5 g Salz"]);
-        o.ausgabe.querySelector('input[name="essig"][value="weinessig"]').click();
+      ["O4", "Sushi, Hauptgericht, 2: Reisessig → Weinessig, dann Eingabe 3", async (seite, abweichungen) => {
+        await seite.waehle("sorte", "sushi"); await seite.waehle("modus", "portionen");
+        await seite.waehle("portionsart", "hauptgericht"); await seite.tippe("2");
+        vergleiche(abweichungen, "Reisessig", seite.lies().zutaten, ["48 ml Reisessig", "17 g Zucker", "5 g Salz"]);
+        const weinessigFeld = seite.ausgabe.querySelector('input[name="essig"][value="weinessig"]');
+        weinessigFeld.focus();
+        weinessigFeld.click();
         await pause();
-        vergleiche(abw, "Weinessig", o.lies().zutaten, ["36 ml Weinessig", "19 g Zucker", "5 g Salz"]);
-        await o.tippe("3");
-        vergleiche(abw, "Weinessig bleibt", o.lies().zutaten, ["54 ml Weinessig", "29 g Zucker", "7 g Salz"]);
-        vergleiche(abw, "Auswahl bleibt",
-          o.ausgabe.querySelector('input[name="essig"]:checked')?.value, "weinessig");
+        vergleiche(abweichungen, "Weinessig", seite.lies().zutaten, ["36 ml Weinessig", "19 g Zucker", "5 g Salz"]);
+        vergleiche(abweichungen, "Auswahl bleibt im DOM", weinessigFeld.isConnected, true);
+        vergleiche(abweichungen, "Fokus bleibt", seite.dokument.activeElement === weinessigFeld, true);
+        vergleiche(abweichungen, "Ansage", seite.lies().status, "Weinessig: 36 ml Weinessig, 19 g Zucker, 5 g Salz");
+        await seite.tippe("3");
+        vergleiche(abweichungen, "Weinessig bleibt", seite.lies().zutaten, ["54 ml Weinessig", "29 g Zucker", "7 g Salz"]);
+        vergleiche(abweichungen, "Auswahl bleibt",
+          seite.ausgabe.querySelector('input[name="essig"]:checked')?.value, "weinessig");
+        await seite.tippe("abc");
+        await seite.waehle("sorte", "jasmin");
+        await seite.tippe("2");
+        vergleiche(abweichungen, "Jasmin ohne Würzung", seite.lies().wuerzungSichtbar, false);
+        await seite.waehle("sorte", "sushi");
+        vergleiche(abweichungen, "zurück bei Sushi: Weinessig",
+          seite.ausgabe.querySelector('input[name="essig"]:checked')?.value, "weinessig");
+        await seite.waehle("essig", "reisessig");
       }],
-      ["O5", "Basmati, Hauptgericht, 2: keine Würzung", async (o, abw) => {
-        await o.waehle("sorte", "basmati"); await o.waehle("modus", "portionen");
-        await o.waehle("portionsart", "hauptgericht"); await o.tippe("2");
-        vergleiche(abw, "Würzung sichtbar", o.lies().wuerzungSichtbar, false);
+      ["O5", "Basmati, Hauptgericht, 2: Würzung nicht sichtbar (berechneter Stil)", async (seite, abweichungen) => {
+        await seite.waehle("sorte", "basmati"); await seite.waehle("modus", "portionen");
+        await seite.waehle("portionsart", "hauptgericht"); await seite.tippe("2");
+        vergleiche(abweichungen, "Würzung sichtbar", seite.lies().wuerzungSichtbar, false);
       }],
-      ["O6", "Genau eine Aktualisierung pro Änderung", async (o, abw) => {
-        await o.waehle("sorte", "basmati"); await o.waehle("modus", "gramm"); await o.tippe("500");
-        let anzahl = 0;
-        const beobachter = new MutationObserver((eintraege) => { anzahl += eintraege.length; });
-        beobachter.observe(o.ausgabe, { childList: true });
-        await o.waehle("sorte", "jasmin");
-        await o.tippe("600");
-        await o.waehle("modus", "portionen");
-        await pause();
-        beobachter.disconnect();
-        vergleiche(abw, "Aktualisierungen für 3 Änderungen", anzahl, 3);
+      ["O6", "Genau eine Aktualisierung pro Änderung, keine ohne Änderung", async (seite, abweichungen) => {
+        await seite.waehle("portionsart", "beilage"); await seite.waehle("sorte", "sushi");
+        await seite.waehle("modus", "gramm"); await seite.tippe("500");
+        const schritte = [
+          ["Texteingabe", () => seite.tippe("600"), 1],
+          ["Sorte", () => seite.waehle("sorte", "jasmin"), 1],
+          ["Sorte zurück", () => seite.waehle("sorte", "sushi"), 1],
+          ["Modus", () => seite.waehle("modus", "portionen"), 1],
+          ["Texteingabe Portionen", () => seite.tippe("2"), 1],
+          ["Portionsart", () => seite.waehle("portionsart", "hauptgericht"), 1],
+          ["Essig", () => seite.waehle("essig", "weinessig"), 1],
+          ["Essig zurück", () => seite.waehle("essig", "reisessig"), 1],
+          ["gewählte Sorte erneut", () => seite.waehle("sorte", "sushi"), 0],
+          ["Feld verlassen ohne Änderung", async () => {
+            const feld = seite.dokument.getElementById("menge");
+            feld.focus(); feld.blur(); await pause();
+          }, 0],
+        ];
+        for (const [name, aktion, soll] of schritte) {
+          const vorher = seite.aktualisierungen();
+          await aktion();
+          vergleiche(abweichungen, name, seite.aktualisierungen() - vorher, soll);
+        }
+      }],
+      ["O7", "Ansagen: Rezeptbereich ohne aria-live, kurze Statusregion", async (seite, abweichungen) => {
+        vergleiche(abweichungen, "Ausgabe ohne aria-live", seite.ausgabe.hasAttribute("aria-live"), false);
+        const status = seite.dokument.getElementById("status");
+        vergleiche(abweichungen, "Statusrolle", status.getAttribute("role"), "status");
+        await seite.waehle("sorte", "basmati"); await seite.waehle("modus", "gramm"); await seite.tippe("500");
+        vergleiche(abweichungen, "Ansage Rezept", status.textContent, "200 g Reis, 300 ml Wasser");
+        await seite.tippe("");
+        vergleiche(abweichungen, "Ansage leer", status.textContent, H.leer);
       }],
     ];
 
@@ -278,13 +410,12 @@
       if (!geladen()) {
         await new Promise((fertig) => rahmen.addEventListener("load", fertig, { once: true }));
       }
-      const o = oberflaeche(rahmen.contentWindow);
+      const seite = bedienung(rahmen.contentWindow);
       for (const [nr, ablauf, test] of oberflaechentests) {
         const abweichungen = [];
-        try { await test(o, abweichungen); } catch (fehler) { abweichungen.push(String(fehler)); }
+        try { await test(seite, abweichungen); } catch (fehler) { abweichungen.push(String(fehler)); }
         const ok = abweichungen.length === 0;
-        gesamt++;
-        if (ok) bestanden++;
+        zaehle(ok);
         zeile(document.getElementById("oberflaechenzeilen"), ok, [nr, ablauf, abweichungen.join("\n") || "–"]);
       }
       const zusammenfassung = document.getElementById("zusammenfassung");

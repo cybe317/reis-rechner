@@ -10,6 +10,7 @@ const elemente = {
   mengenbeschriftung: document.getElementById("mengenbeschriftung"),
   einheit: document.getElementById("einheit"),
   ausgabe: document.getElementById("ausgabe"),
+  status: document.getElementById("status"),
   rezeptvorlage: document.getElementById("rezeptvorlage"),
 };
 
@@ -72,6 +73,21 @@ function fuelleUeberblick(liste, ueberblick) {
   });
 }
 
+function zutatenText(wuerzung) {
+  return wuerzung.zutaten.map((zutat) => `${zutat.menge} ${zutat.einheit} ${zutat.name}`).join(", ");
+}
+
+// Nur die Mengen der Würzung; die Essig-Auswahl bleibt dabei im DOM (Fokus bleibt).
+function fuelleWuerzungsMengen(abschnitt, wuerzung) {
+  const kleinmenge = abschnitt.querySelector(".kleinmenge");
+  kleinmenge.textContent = wuerzung.kleinmengenHinweis;
+  kleinmenge.hidden = !wuerzung.kleinmengenHinweis;
+  abschnitt.querySelector(".zutaten").replaceChildren(
+    ...wuerzung.zutaten.map((zutat) => erzeugeMenge(zutat.name, zutat.menge, zutat.einheit))
+  );
+  abschnitt.querySelector(".wuerzung-anleitung").textContent = wuerzung.anleitung;
+}
+
 function fuelleWuerzung(abschnitt, wuerzung) {
   abschnitt.hidden = false;
   erzeugeSegmente(
@@ -80,9 +96,7 @@ function fuelleWuerzung(abschnitt, wuerzung) {
     wuerzung.varianten.map((variante) => [variante.schluessel, variante.name]),
     wuerzung.gewaehlt
   );
-  const zutaten = abschnitt.querySelector(".zutaten");
-  wuerzung.zutaten.forEach((zutat) => zutaten.append(erzeugeMenge(zutat.name, zutat.menge, zutat.einheit)));
-  abschnitt.querySelector(".wuerzung-anleitung").textContent = wuerzung.anleitung;
+  fuelleWuerzungsMengen(abschnitt, wuerzung);
 }
 
 function zeigeRezept(rezept) {
@@ -109,18 +123,46 @@ function aktualisiereModusAnzeige(modus) {
   elemente.menge.placeholder = texte.platzhalter;
 }
 
-function berechneUndZeige() {
-  const modus = gewaehlterWert("modus");
-  aktualisiereModusAnzeige(modus);
-  const ergebnis = berechneRezept({
+function berechneAktuellesRezept() {
+  return berechneRezept({
     sorte: gewaehlterWert("sorte"),
-    modus,
+    modus: gewaehlterWert("modus"),
     portionsArt: gewaehlterWert("portionsart"),
     eingabe: elemente.menge.value,
     essig: gewaehlteEssigArt,
   });
-  if (ergebnis.hinweis) zeigeHinweis(ergebnis.hinweis);
-  else zeigeRezept(ergebnis);
+}
+
+// Zählt jede Aktualisierung der Ausgabe (für den Test „genau einmal pro Änderung“).
+function zaehleAktualisierung() {
+  const bisher = Number(elemente.ausgabe.dataset.aktualisierungen || 0);
+  elemente.ausgabe.dataset.aktualisierungen = String(bisher + 1);
+}
+
+function sage(text) {
+  elemente.status.textContent = text;
+}
+
+function berechneUndZeige() {
+  aktualisiereModusAnzeige(gewaehlterWert("modus"));
+  const ergebnis = berechneAktuellesRezept();
+  if (ergebnis.hinweis) {
+    zeigeHinweis(ergebnis.hinweis);
+    sage(ergebnis.hinweis);
+  } else {
+    zeigeRezept(ergebnis);
+    sage(`${ergebnis.reisGramm} g Reis, ${ergebnis.wasserMilliliter} ml Wasser`);
+  }
+  zaehleAktualisierung();
+}
+
+function wechsleEssig(essigArt) {
+  gewaehlteEssigArt = essigArt;
+  const wuerzung = berechneAktuellesRezept().wuerzung;
+  fuelleWuerzungsMengen(elemente.ausgabe.querySelector(".wuerzung"), wuerzung);
+  const name = wuerzung.varianten.find((variante) => variante.schluessel === wuerzung.gewaehlt).name;
+  sage(`${name}: ${zutatenText(wuerzung)}`);
+  zaehleAktualisierung();
 }
 
 function starte() {
@@ -145,10 +187,7 @@ function starte() {
     elemente.menge.blur();
   });
   elemente.ausgabe.addEventListener("change", (ereignis) => {
-    if (ereignis.target.name !== "essig") return;
-    gewaehlteEssigArt = ereignis.target.value;
-    berechneUndZeige();
-    elemente.ausgabe.querySelector(`input[name="essig"][value="${gewaehlteEssigArt}"]`)?.focus();
+    if (ereignis.target.name === "essig") wechsleEssig(ereignis.target.value);
   });
 
   berechneUndZeige();
