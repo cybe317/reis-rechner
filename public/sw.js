@@ -4,7 +4,7 @@
 // (reisrechner-v1 → reisrechner-v2 …). Neue App-Dateien gehören in APP_DATEIEN.
 // Nur relative Pfade – die App läuft später unter <nutzer>.github.io/reis-rechner/.
 
-const CACHE_VERSION = "reisrechner-v1";
+const CACHE_VERSION = "reisrechner-v2";
 
 const APP_DATEIEN = [
   "./",

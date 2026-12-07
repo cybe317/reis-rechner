@@ -79,3 +79,23 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
   Cache: nach Code-Änderungen Cache-Version erhöhen (Regel in AGENTS.md), sonst sieht
   man im Browser und im Test-Iframe alten Stand.
 - Kein Install-Banner auf iOS: Installation dort über Teilen → „Zum Home-Bildschirm“.
+
+## Veröffentlichung und Sicherheit (2026-12-07)
+
+- Öffentliches Repository `cybe317/reis-rechner`, GitHub Pages über Actions,
+  veröffentlicht wird **nur `public/`**: https://cybe317.github.io/reis-rechner/
+- Sicherheitsprüfung:
+  - Keine Geheimnisse (Tokens, Passwörter, Schlüssel) im Repo oder Verlauf.
+  - Die Seite liefert nur `public/` aus; `docs/`, `tests/`, `.git`, `.github`,
+    `.claude`, `AGENTS.md` → 404. HTTPS erzwungen (HTTP → 301).
+  - App: keine fremden Adressen, kein `innerHTML`/`eval`, Service Worker nur für
+    eigene GET-Anfragen. Keine Eingaben verlassen das Gerät.
+  - Repo: Secret Scanning und Push-Schutz aktiv; Workflow-Standardrechte nur Lesen.
+- Härtung (lokal vorbereitet, Push nach Freigabe):
+  - Content-Security-Policy und `no-referrer` in `index.html`; Cache-Version → `reisrechner-v2`
+    (Update v1 → v2 lokal getestet: alter Cache gelöscht, 11 Dateien in v2, 65/65 Tests).
+  - Actions im Workflow auf feste Commit-SHAs festgelegt.
+  - Commit-Autor-Mail: Apple-Relay-Adresse durch GitHub-Noreply-Adresse ersetzt
+    (für dieses Repo als `user.email` gesetzt; Verlauf umgeschrieben).
+- Lokal: GitHub-CLI in `~/.local/gh/gh`, Anmeldung im macOS-Schlüsselbund,
+  Git nutzt gh als Anmeldehelfer für github.com. Abmelden: `~/.local/gh/gh auth logout`.
