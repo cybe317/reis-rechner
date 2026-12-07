@@ -248,9 +248,9 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 28 | Sushi   | Gramm                  | 310 × `9` | Hinweis „… höchstens 10000 g …“ (kein „Infinity“) |
 | 29 | Basmati | Portionen, Hauptgericht| `50`     | 6000 g Reis, 9000 ml Wasser |
 | 30 | Basmati | Portionen, Hauptgericht| `50,5`   | Hinweis „… höchstens 50 Portionen eingeben.“ |
-| 31 | Sushi   | Portionen, Hauptgericht| `2`, Reisessig | Würzung: 48 ml Reisessig, 17 g Zucker, 5 g Salz |
-| 32 | Sushi   | Portionen, Hauptgericht| `2`, Weinessig | Würzung: 36 ml Weinessig, 19 g Zucker, 5 g Salz |
-| 33 | Sushi   | Gramm                  | `6`, Reisessig | 5 g Reis → 1 ml Reisessig (exakt 1,0), 1 Prise Zucker (0,35 g), 1 Prise Salz (0,1 g) |
+| 31 | Sushi   | Portionen, Hauptgericht| `2`, Reisessig | Würzung: 3 EL Reisessig (48 ml), 1 ½ EL Zucker (16,8 g), ¾ TL Salz (4,8 g) |
+| 32 | Sushi   | Portionen, Hauptgericht| `2`, Weinessig | Würzung: 2 ½ EL Weinessig (36 ml), 1 ½ EL Zucker (19,2 g), ¾ TL Salz |
+| 33 | Sushi   | Gramm                  | `6`, Reisessig | 5 g Reis → ¼ TL Reisessig (1 ml = 0,2 TL), 1 Prise Zucker (0,35 g < ⅛ TL), 1 Prise Salz (0,1 g) |
 | 34 | Basmati | Gramm                  | `500`    | keine Würzung |
 | 35 | Jasmin  | Gramm                  | `500`    | Kurzüberblick ohne „Einweichen“: Aufkochen, Garen 12 min, Ruhen 10 min; Schritte ohne Einweichen |
 | 36 | Jasmin  | Gramm                  | `-1a`    | Hinweis „Bitte gib eine Zahl ein …“ |
@@ -261,9 +261,9 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 41 | Sushi   | Gramm                  | 310 × `9` + `.000` | Hinweis „… höchstens zwei Nachkommastellen ein.“ |
 | 42 | Basmati | Gramm                  | `18,74`  | 5 g Reis, 10 ml Wasser (knapp unter der Grenze aus Test 8) |
 | 43 | Basmati | Gramm                  | `18,76`  | 10 g Reis, 20 ml Wasser |
-| 44 | Sushi   | Gramm                  | `110`, Reisessig | 50 g Reis, 60 ml Wasser; 10 ml Reisessig, 4 g Zucker (3,5 → 4), 1 g Salz (exakt 1,0 → keine Prise) |
-| 45 | Sushi   | Gramm                  | `99`, Reisessig | 45 g Reis, 50 ml Wasser; 9 ml Reisessig, 3 g Zucker, 1 Prise Salz (0,9 g) |
-| 46 | Sushi   | Portionen, Beilage     | `0,5`, Weinessig | 35 g Reis, 40 ml Wasser; 5 ml Weinessig, 3 g Zucker, 1 Prise Salz (0,7 g) |
+| 44 | Sushi   | Gramm                  | `110`, Reisessig | 50 g Reis, 60 ml Wasser; 2 TL Reisessig (10 ml), 1 TL Zucker (3,5 g = 3,5 Viertel-TL → 4), ¼ TL Salz (1 g) |
+| 45 | Sushi   | Gramm                  | `99`, Reisessig | 45 g Reis, 50 ml Wasser; 1 ¾ TL Reisessig (9 ml = 1,8 TL), ¾ TL Zucker (3,15 g), ¼ TL Salz (0,9 g = 0,15 TL ≥ ⅛) |
+| 46 | Sushi   | Portionen, Beilage     | `0,5`, Weinessig | 35 g Reis, 40 ml Wasser; 1 TL Weinessig (5,25 ml), ¾ TL Zucker (2,8 g), 1 Prise Salz (0,7 g < ⅛ TL) |
 | 47 | Jasmin  | Gramm                  | `5,74`   | Hinweis „… mindestens 5,75 g …“ |
 | 48 | Jasmin  | Gramm                  | `5,75`   | 5 g Reis, 10 ml Wasser |
 | 49 | Sushi   | Gramm                  | `5,49`   | Hinweis „… mindestens 5,5 g …“ |
@@ -271,12 +271,14 @@ Alle Fälle sind in `tests/tests.html` automatisiert.
 | 51 | Basmati | Portionen, Hauptgericht| `1.00`   | 120 g Reis, 180 ml Wasser; Kopf „1 Portion Hauptgericht“ |
 | 52 | Basmati | Portionen, Hauptgericht| `1.000`  | Hinweis „… höchstens zwei Nachkommastellen ein.“ |
 | 53 | Sushi   | Portionen, Hauptgericht| `2`      | Schritte vollständig: Waschen, Einweichen, Aufkochen, Hitze reduzieren, Deckel, Garen, Ruhen, Servieren |
-| 54 | Sushi   | Gramm                  | `6`, Weinessig | 5 g Reis → 1 Spritzer Weinessig (0,75 ml), 1 Prise Zucker, 1 Prise Salz |
+| 54 | Sushi   | Gramm                  | `6`, Weinessig | 5 g Reis → ¼ TL Weinessig (0,75 ml = 0,15 TL), 1 Prise Zucker, 1 Prise Salz |
+| 55 | Sushi   | Gramm                  | `165`, Reisessig | 75 g Reis, 90 ml Wasser; 1 EL Reisessig (genau 3 TL → EL), 1 ¼ TL Zucker, ¼ TL Salz |
+| 56 | Sushi   | Gramm                  | `154`, Reisessig | 70 g Reis, 80 ml Wasser; 2 ¾ TL Reisessig (14 ml = 2,8 TL), 1 ¼ TL Zucker, ¼ TL Salz |
 
 Abdeckung: alle drei Sorten ✔ · beide Eingabemodi ✔ · halbe Portion (4, 19, 46) ✔ ·
 Dezimalkomma (5, 6, 8, 23) ✔ · leere Eingabe (9) ✔ · ungültige Eingabe (10–12, 15, 17, 18, 24, 25, 36–41, 52) ✔ ·
 positive Eingabe rundet auf 0 g (13, 22, 47, 49) und Gegenprobe (23, 48, 50) ✔ ·
-Obergrenzen und Überlauf (26–30, 40, 41) ✔ · Würzung inkl. Prise/Spritzer (31–34, 44–46, 54) ✔.
+Obergrenzen und Überlauf (26–30, 40, 41) ✔ · Würzung in EL/TL/Prise (31–34, 44–46, 54–56) ✔.
 
 ### Konfigurationstests (Rezeptdaten in der Testseite vorübergehend geändert)
 
@@ -294,7 +296,7 @@ Obergrenzen und Überlauf (26–30, 40, 41) ✔ · Würzung inkl. Prise/Spritzer
 | O1 | Basmati, Portionen, Hauptgericht, `2` | Seite zeigt das Beispielrezept aus c) vollständig: Kopfzeile, 240 g, 360 ml, vier Überblick-Kacheln mit den Werten aus c), alle 8 Schritte wortgleich, Fußnote; Ansage „240 g Reis, 360 ml Wasser“ |
 | O2 | Basmati, Gramm `500` → Eingabe auf `abc` ändern | Rezept verschwindet vollständig, nur der Hinweis ist sichtbar und wird angesagt |
 | O3 | Portionen, Beilage, `2`: Sorte Basmati → Sushi, Portionsart → Hauptgericht, Modus → Gramm | jeweils sofort neu: 140 g/210 ml → 140 g/170 ml → 240 g/290 ml → Hinweis „mindestens 5,5 g“ |
-| O4 | Sushi, Portionen, Hauptgericht, `2`: Weinessig wählen (fokussiert), Eingabe `3`, dann `abc` → Jasmin → `2` → Sushi | Weinessig-Werte; gewählte Option bleibt dasselbe DOM-Element und behält den Fokus; Ansage „Weinessig: 36 ml Weinessig, 19 g Zucker, 5 g Salz“; bei `3` 54 ml Weinessig; Jasmin ohne Würzung; zurück bei Sushi wieder Weinessig |
+| O4 | Sushi, Portionen, Hauptgericht, `2`: Weinessig wählen (fokussiert), Eingabe `3`, dann `abc` → Jasmin → `2` → Sushi | Weinessig-Werte; gewählte Option bleibt dasselbe DOM-Element und behält den Fokus; Ansage „Weinessig: 2 ½ EL Weinessig, 1 ½ EL Zucker, ¾ TL Salz“; bei `3` 3 ½ EL Weinessig; Jasmin ohne Würzung; zurück bei Sushi wieder Weinessig |
 | O5 | Basmati, Portionen, Hauptgericht, `2` | Würzungsabschnitt per berechnetem Stil nicht sichtbar |
 | O6 | Je Aktion einzeln gezählt: Texteingabe, Sorte, Sorte zurück, Modus, Portionsart, Essig, Essig zurück; gewählte Sorte erneut antippen; Feld unverändert verlassen | je **genau 1** Aktualisierung; die letzten beiden je **0** |
 | O7 | Ansagen | Rezeptbereich hat kein `aria-live`; Statusregion (`role="status"`) sagt nur „200 g Reis, 300 ml Wasser“ bzw. den Hinweis |
@@ -338,16 +340,16 @@ Kacheltexte stehen im Datenobjekt.
 
 Nur bei Sorte Sushi, **unter der Anleitung**. Auswahl **Reisessig** (Standard) oder
 **Weinessig** (heller Weißweinessig). Mengen werden aus dem *gerundeten* Trockenreis
-berechnet und auf ganze ml bzw. g gerundet (kaufmännisch).
+berechnet und **in Löffelmaßen** angezeigt (Entscheidung des Nutzers: EL, TL und Prise
+statt Gramm). Gerechnet wird exakt mit ganzen Zahlen, gerundet kaufmännisch:
 
-**Kleinmengen (Entscheidung des Nutzers):** Die Würzung wird immer **exakt für die
-tatsächliche Reismenge** berechnet. Ist die exakte Menge einer Zutat **kleiner als 1**,
-wird statt einer Zahl angezeigt:
-- bei g (Zucker, Salz): **„1 Prise“**
-- bei ml (Essig): **„1 Spritzer“**
+- exakte Menge **unter ⅛ TL** → **„1 Prise“** (Zucker, Salz) bzw. **„1 Spritzer“** (Essig)
+- auf ¼ TL gerundet **unter 1 EL** → **TL in Vierteln**: ¼, ½, ¾, 1, 1 ¼ … 2 ¾ TL
+- sonst → **EL in Hälften**: 1, 1 ½, 2 … EL
 
-Genau 1,0 g bzw. 1,0 ml wird als „1 g“ bzw. „1 ml“ angezeigt. Die Wörter stehen im
-Datenobjekt (`kleinmengenEinheiten`).
+Löffelmaße (Startwerte, im Datenobjekt `zutatArten` bzw. `teeloeffelProEssloeffel`):
+1 TL = 5 ml Essig = 4 g Zucker = 6 g Salz; 1 EL = 3 TL. Bei sehr großen Mengen entstehen
+entsprechend viele EL (50 Portionen Hauptgericht → 80 EL Reisessig).
 
 Die Essig-Zutat trägt immer den Namen der gewählten Variante (eine Umbenennung
 im Datenobjekt wirkt auf Auswahl und Zutat gleichzeitig).

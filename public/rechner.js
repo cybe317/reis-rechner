@@ -106,8 +106,30 @@ function erstelleUeberblick(sorte, werte) {
     }));
 }
 
-// Würzmengen exakt aus dem gerundeten Trockenreis. Ist die exakte Menge
-// kleiner als 1 (g bzw. ml), wird "1 Prise" bzw. "1 Spritzer" angezeigt.
+const BRUCHTEILE = ["", "¼", "½", "¾"];
+
+// Anzeige "1 ¼", "½", "3" aus einer Anzahl Viertel.
+function formatiereViertel(viertel) {
+  const ganze = Math.floor(viertel / 4);
+  const bruch = BRUCHTEILE[viertel % 4];
+  if (ganze === 0) return bruch;
+  return bruch ? `${ganze} ${bruch}` : String(ganze);
+}
+
+// Löffelmaß aus der exakten Menge (in Zehntausendstel g bzw. ml), nur Ganzzahlrechnung:
+// unter ⅛ TL → 1 Prise/Spritzer; unter 1 EL → TL auf ¼ gerundet; ab 1 EL → EL auf ½ gerundet.
+function alsLoeffelmass(zehntausendstel, zutatArt, teeloeffelProEssloeffel) {
+  const proTeeloeffel = alsHundertstel(zutatArt.proTeeloeffel) * 100;
+  if (zehntausendstel * 8 < proTeeloeffel) return { menge: "1", einheit: zutatArt.kleinmenge };
+  const viertelTeeloeffel = rundeBruch(zehntausendstel * 4, proTeeloeffel);
+  if (viertelTeeloeffel < 4 * teeloeffelProEssloeffel) {
+    return { menge: formatiereViertel(viertelTeeloeffel), einheit: "TL" };
+  }
+  const halbeEssloeffel = rundeBruch(zehntausendstel * 2, proTeeloeffel * teeloeffelProEssloeffel);
+  return { menge: formatiereViertel(halbeEssloeffel * 2), einheit: "EL" };
+}
+
+// Würzmengen exakt aus dem gerundeten Trockenreis, angezeigt in EL, TL oder Prise.
 function erstelleWuerzung(sorte, reisGramm, gewuenschteVariante) {
   const wuerzung = sorte.wuerzung;
   if (!wuerzung) return null;
@@ -120,12 +142,12 @@ function erstelleWuerzung(sorte, reisGramm, gewuenschteVariante) {
     varianten: Object.entries(varianten).map(([schluessel, eintrag]) => ({ schluessel, name: eintrag.name })),
     gewaehlt,
     zutaten: variante.zutaten.map((zutat) => {
-      const name = zutat.essig ? variante.name : zutat.name;
+      const zutatArt = wuerzung.zutatArten[zutat.art];
       const zehntausendstel = reisGramm * alsHundertstel(zutat.proHundertGramm);
-      if (zehntausendstel < 10000) {
-        return { name, menge: 1, einheit: wuerzung.kleinmengenEinheiten[zutat.einheit] };
-      }
-      return { name, menge: rundeBruch(zehntausendstel, 10000), einheit: zutat.einheit };
+      return {
+        name: zutatArt.name ?? variante.name,
+        ...alsLoeffelmass(zehntausendstel, zutatArt, wuerzung.teeloeffelProEssloeffel),
+      };
     }),
     anleitung: wuerzung.anleitung,
   };

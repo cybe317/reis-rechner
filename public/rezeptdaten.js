@@ -142,27 +142,33 @@ const REZEPTDATEN = {
         },
       ],
       // Würzung pro 100 g trockenem Reis (Startwerte); erste Variante = Standard.
-      // Zutat mit essig: true heißt wie die Variante.
+      // Angezeigt in Löffelmaßen (siehe SPEC k): unter ⅛ TL → 1 Prise/Spritzer,
+      // unter 1 EL → TL in Vierteln, ab 1 EL → EL in Hälften.
       wuerzung: {
-        // Exakte Menge unter 1 g bzw. 1 ml: statt einer Zahl "1 Prise" bzw. "1 Spritzer"
-        kleinmengenEinheiten: { g: "Prise", ml: "Spritzer" },
+        teeloeffelProEssloeffel: 3,
+        // Löffelmaße je Zutat (Startwerte); der Essig heißt wie die gewählte Variante
+        zutatArten: {
+          essig: { einheit: "ml", proTeeloeffel: 5, kleinmenge: "Spritzer" },
+          zucker: { name: "Zucker", einheit: "g", proTeeloeffel: 4, kleinmenge: "Prise" },
+          salz: { name: "Salz", einheit: "g", proTeeloeffel: 6, kleinmenge: "Prise" },
+        },
         anleitung:
           "Essig, Zucker und Salz in einem kleinen Topf erwärmen, bis sich alles gelöst hat (nicht kochen). Nach dem Ruhen über den heißen Reis träufeln und mit einem Spatel vorsichtig unterheben.",
         varianten: {
           reisessig: {
             name: "Reisessig",
             zutaten: [
-              { essig: true, einheit: "ml", proHundertGramm: 20 },
-              { name: "Zucker", einheit: "g", proHundertGramm: 7 },
-              { name: "Salz", einheit: "g", proHundertGramm: 2 },
+              { art: "essig", proHundertGramm: 20 },
+              { art: "zucker", proHundertGramm: 7 },
+              { art: "salz", proHundertGramm: 2 },
             ],
           },
           weinessig: {
             name: "Weinessig",
             zutaten: [
-              { essig: true, einheit: "ml", proHundertGramm: 15 },
-              { name: "Zucker", einheit: "g", proHundertGramm: 8 },
-              { name: "Salz", einheit: "g", proHundertGramm: 2 },
+              { art: "essig", proHundertGramm: 15 },
+              { art: "zucker", proHundertGramm: 8 },
+              { art: "salz", proHundertGramm: 2 },
             ],
           },
         },

@@ -85,11 +85,11 @@
       [29, "basmati", "portionen", "h", "50", { reis: 6000, wasser: 9000 }],
       [30, "basmati", "portionen", "h", "50,5", { hinweis: H.maxPortionen }],
       [31, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "reisessig",
-        wuerzung: "48 ml Reisessig, 17 g Zucker, 5 g Salz" }],
+        wuerzung: "3 EL Reisessig, 1 ½ EL Zucker, ¾ TL Salz" }],
       [32, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, essig: "weinessig",
-        wuerzung: "36 ml Weinessig, 19 g Zucker, 5 g Salz" }],
+        wuerzung: "2 ½ EL Weinessig, 1 ½ EL Zucker, ¾ TL Salz" }],
       [33, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "reisessig",
-        wuerzung: "1 ml Reisessig, 1 Prise Zucker, 1 Prise Salz" }],
+        wuerzung: "¼ TL Reisessig, 1 Prise Zucker, 1 Prise Salz" }],
       [34, "basmati", "gramm", "", "500", { reis: 200, wasser: 300, wuerzung: "" }],
       [35, "jasmin", "gramm", "", "500", { reis: 215, wasser: 300, schritte: SCHRITTE_JASMIN,
         ueberblick: "Aufkochen hohe Hitze ohne Deckel | Garen 12 min kleinste Stufe Deckel drauf | Ruhen 10 min vom Herd Deckel zu lassen" }],
@@ -102,11 +102,11 @@
       [42, "basmati", "gramm", "", "18,74", { reis: 5, wasser: 10 }],
       [43, "basmati", "gramm", "", "18,76", { reis: 10, wasser: 20 }],
       [44, "sushi", "gramm", "", "110", { reis: 50, wasser: 60, essig: "reisessig",
-        wuerzung: "10 ml Reisessig, 4 g Zucker, 1 g Salz" }],
+        wuerzung: "2 TL Reisessig, 1 TL Zucker, ¼ TL Salz" }],
       [45, "sushi", "gramm", "", "99", { reis: 45, wasser: 50, essig: "reisessig",
-        wuerzung: "9 ml Reisessig, 3 g Zucker, 1 Prise Salz" }],
+        wuerzung: "1 ¾ TL Reisessig, ¾ TL Zucker, ¼ TL Salz" }],
       [46, "sushi", "portionen", "b", "0,5", { reis: 35, wasser: 40, essig: "weinessig",
-        wuerzung: "5 ml Weinessig, 3 g Zucker, 1 Prise Salz" }],
+        wuerzung: "1 TL Weinessig, ¾ TL Zucker, 1 Prise Salz" }],
       [47, "jasmin", "gramm", "", "5,74", { hinweis: H.kleinJasmin }],
       [48, "jasmin", "gramm", "", "5,75", { reis: 5, wasser: 10 }],
       [49, "sushi", "gramm", "", "5,49", { hinweis: H.kleinSushi }],
@@ -115,7 +115,11 @@
       [52, "basmati", "portionen", "h", "1.000", { hinweis: H.nachkomma }],
       [53, "sushi", "portionen", "h", "2", { reis: 240, wasser: 290, schritte: SCHRITTE_SUSHI }],
       [54, "sushi", "gramm", "", "6", { reis: 5, wasser: 10, essig: "weinessig",
-        wuerzung: "1 Spritzer Weinessig, 1 Prise Zucker, 1 Prise Salz" }],
+        wuerzung: "¼ TL Weinessig, 1 Prise Zucker, 1 Prise Salz" }],
+      [55, "sushi", "gramm", "", "165", { reis: 75, wasser: 90, essig: "reisessig",
+        wuerzung: "1 EL Reisessig, 1 ¼ TL Zucker, ¼ TL Salz" }],
+      [56, "sushi", "gramm", "", "154", { reis: 70, wasser: 80, essig: "reisessig",
+        wuerzung: "2 ¾ TL Reisessig, 1 ¼ TL Zucker, ¼ TL Salz" }],
     ];
 
     const ARTEN = { b: "beilage", h: "hauptgericht" };
@@ -339,17 +343,17 @@
       ["O4", "Sushi, Hauptgericht, 2: Reisessig → Weinessig, dann Eingabe 3", async (seite, abweichungen) => {
         await seite.waehle("sorte", "sushi"); await seite.waehle("modus", "portionen");
         await seite.waehle("portionsart", "hauptgericht"); await seite.tippe("2");
-        vergleiche(abweichungen, "Reisessig", seite.lies().zutaten, ["48 ml Reisessig", "17 g Zucker", "5 g Salz"]);
+        vergleiche(abweichungen, "Reisessig", seite.lies().zutaten, ["3 EL Reisessig", "1 ½ EL Zucker", "¾ TL Salz"]);
         const weinessigFeld = seite.ausgabe.querySelector('input[name="essig"][value="weinessig"]');
         weinessigFeld.focus();
         weinessigFeld.click();
         await pause();
-        vergleiche(abweichungen, "Weinessig", seite.lies().zutaten, ["36 ml Weinessig", "19 g Zucker", "5 g Salz"]);
+        vergleiche(abweichungen, "Weinessig", seite.lies().zutaten, ["2 ½ EL Weinessig", "1 ½ EL Zucker", "¾ TL Salz"]);
         vergleiche(abweichungen, "Auswahl bleibt im DOM", weinessigFeld.isConnected, true);
         vergleiche(abweichungen, "Fokus bleibt", seite.dokument.activeElement === weinessigFeld, true);
-        vergleiche(abweichungen, "Ansage", seite.lies().status, "Weinessig: 36 ml Weinessig, 19 g Zucker, 5 g Salz");
+        vergleiche(abweichungen, "Ansage", seite.lies().status, "Weinessig: 2 ½ EL Weinessig, 1 ½ EL Zucker, ¾ TL Salz");
         await seite.tippe("3");
-        vergleiche(abweichungen, "Weinessig bleibt", seite.lies().zutaten, ["54 ml Weinessig", "29 g Zucker", "7 g Salz"]);
+        vergleiche(abweichungen, "Weinessig bleibt", seite.lies().zutaten, ["3 ½ EL Weinessig", "2 ½ EL Zucker", "1 ¼ TL Salz"]);
         vergleiche(abweichungen, "Auswahl bleibt",
           seite.ausgabe.querySelector('input[name="essig"]:checked')?.value, "weinessig");
         await seite.tippe("abc");

@@ -1,7 +1,7 @@
 # Übergabe
 
-Stand: 2026-12-07 – Phase 2b (PWA) lokal fertig, getestet und committet,
-nicht gepusht; Push und Veröffentlichung nur nach Freigabe
+Stand: 2026-12-07 – live unter https://cybe317.github.io/reis-rechner/ (v2, offline auf dem
+iPhone bestätigt). Würzung in EL/TL/Prise (v3) lokal fertig und committet, **nicht gepusht**
 
 ## Erledigt
 
@@ -49,6 +49,13 @@ nicht gepusht; Push und Veröffentlichung nur nach Freigabe
   - Server gestoppt → Seite lädt neu aus dem Cache; alle 11 Dateien und
     `./?quelle=homescreen` liefern 200; **65 von 65 Tests bestanden** offline
     (Testcode vorher online in den Sitzungsspeicher gelegt und in der gecachten App ausgeführt).
+- **Würzung in Löffelmaßen (Wunsch des Nutzers, v3):** statt g/ml jetzt EL, TL und Prise
+  (SPEC k). Unter ⅛ TL → „1 Prise“ bzw. „1 Spritzer“; unter 1 EL → TL in Vierteln;
+  sonst EL in Hälften. Löffelmaße als Startwerte in `zutatArten` (1 TL = 5 ml Essig =
+  4 g Zucker = 6 g Salz) und `teeloeffelProEssloeffel: 3`; `kleinmengenEinheiten` entfällt.
+  Tests 31–33, 44–46, 54, O4 angepasst, neu 55 (genau 1 EL) und 56 (2 ¾ TL).
+  Cache-Version `reisrechner-v3`. **67 von 67 Tests bestanden** (frischer Ursprung
+  `http://127.0.0.1:8123`, 2026-12-07). Anzeige im Browser geprüft (3 EL / 1 ½ EL / ¾ TL).
 
 ## Lokal starten
 
@@ -61,10 +68,12 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
 ## Offen
 
 - Startwerte (Wasser, Zeiten, Portionen, Würzung) in der Küche prüfen.
-- Dateiliste vom Nutzer freigegeben und committet. Push und Veröffentlichung
-  (GitHub Pages unter `<nutzer>.github.io/reis-rechner/`, nur `public/`) nur nach Freigabe.
+- Push der Würzung in Löffelmaßen (v3) nur nach Freigabe des Nutzers; danach auf dem
+  iPhone App einmal online öffnen, damit v3 übernommen wird.
+- Codex-Review der Löffelmaß-Umstellung.
+- Löffelmaße (g pro TL für Zucker/Salz) in der Küche prüfen.
 - Abnahme Phase 2b auf dem iPhone: Offline-Kaltstart vom Home-Bildschirm im
-  Flugmodus **und** Update einer bereits installierten Vorgängerversion (v1 → v2).
+  Flugmodus **und** Update einer bereits installierten Vorgängerversion (v2 → v3).
   - Fokus-Darstellung auf älteren iOS-Versionen prüfen (`:focus-visible` erst ab Safari 15.4).
 
 ## Bekannte Probleme
@@ -79,6 +88,11 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
   Cache: nach Code-Änderungen Cache-Version erhöhen (Regel in AGENTS.md), sonst sieht
   man im Browser und im Test-Iframe alten Stand.
 - Kein Install-Banner auf iOS: Installation dort über Teilen → „Zum Home-Bildschirm“.
+- Im eingebauten Browser liess sich der Service Worker beim v3-Test nicht laden
+  („unknown error when fetching the script“, auch bei Neuregistrierung); alle 11
+  App-Dateien lieferten 200, `sw.js` ändert sich nur in der Versionszeile. Update v2 → v3
+  daher erst nach dem Push auf dem Gerät prüfbar.
+- Bei sehr großen Mengen viele EL (50 Portionen Hauptgericht → 80 EL Reisessig).
 
 ## Veröffentlichung und Sicherheit (2026-12-07)
 
