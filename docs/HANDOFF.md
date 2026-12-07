@@ -1,7 +1,7 @@
 # Übergabe
 
-Stand: 2026-12-07 – Phase 2a inkl. zweitem Codex-Review umgesetzt,
-wartet auf Freigabe für Phase 2b
+Stand: 2026-12-07 – Phase 2b (PWA) lokal fertig, getestet und committet,
+nicht gepusht; Push und Veröffentlichung nur nach Freigabe
 
 ## Erledigt
 
@@ -28,6 +28,27 @@ wartet auf Freigabe für Phase 2b
   - Zusätzlich: Rand des Mengenfelds mit ≥ 3:1 Kontrast; Hinweis „ungewürzter Essig“ in SPEC k.
 - **Testergebnis:** 65 von 65 bestanden (54 Rechenfälle, 4 Konfigurationstests,
   7 Oberflächentests), lokal im Browser, 2026-12-07.
+- **Phase 2a abgenommen** durch den Nutzer.
+- **Phase 2b (PWA), lokal:**
+  - `public/manifest.webmanifest`: Name „Reisrechner“, `display: standalone`,
+    `start_url` und `scope` = `./`, Theme- und Hintergrundfarbe `#f6f1e7` (wie die App).
+  - Icon: `public/icons/icon.svg` (Quelle, vollflächig, Motiv in der sicheren Zone
+    für „maskable“) und PNGs 180 (apple-touch-icon), 192, 512. PNGs mit macOS
+    `qlmanage` aus dem SVG gerendert, 192/180 mit `sips` verkleinert.
+  - `index.html`: Manifest, Icons, iOS-Meta-Tags für den Home-Bildschirm.
+  - `public/sw.js`: Cache `reisrechner-v1`; Installation legt ALLE 11 App-Dateien
+    ab (am HTTP-Cache vorbei, alles oder nichts); Aktivieren löscht alte
+    `reisrechner-*`-Caches; Auslieferung Cache-first, Seitenaufrufe ohne Treffer
+    → `index.html`. Registrierung in `app.js` mit `./sw.js`.
+  - `AGENTS.md`: Regel „jede Änderung an App-Dateien erhöht die Cache-Version“,
+    neue Dateien in `APP_DATEIEN`, nur relative Pfade.
+- **Test Phase 2b (lokal, Chrome im eingebauten Browser, 2026-12-07):**
+  - Über `http://localhost:8123/public/` (Unterordner wie später `/reis-rechner/`):
+    Service Worker aktiv und steuert die Seite, Scope `/public/`.
+  - Cache `reisrechner-v1` enthält alle 11 Dateien.
+  - Server gestoppt → Seite lädt neu aus dem Cache; alle 11 Dateien und
+    `./?quelle=homescreen` liefern 200; **65 von 65 Tests bestanden** offline
+    (Testcode vorher online in den Sitzungsspeicher gelegt und in der gecachten App ausgeführt).
 
 ## Lokal starten
 
@@ -40,12 +61,10 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
 ## Offen
 
 - Startwerte (Wasser, Zeiten, Portionen, Würzung) in der Küche prüfen.
-- Phase 2b: PWA und Veröffentlichung – nur nach Freigabe. Hinweise aus Review 2:
-  - Manifest-`start_url` und Service-Worker-Scope relativ zum veröffentlichten `public/`.
-  - HTML, `rezeptdaten.js`, `rechner.js`, `app.js`, `style.css` als **eine** Cache-Version
-    (kein gemischter Cache aus alten Daten und neuem Code).
-  - Abnahme: Offline-Kaltstart vom Home-Bildschirm **und** Update einer bereits
-    installierten Vorgängerversion.
+- Dateiliste vom Nutzer freigegeben und committet. Push und Veröffentlichung
+  (GitHub Pages unter `<nutzer>.github.io/reis-rechner/`, nur `public/`) nur nach Freigabe.
+- Abnahme Phase 2b auf dem iPhone: Offline-Kaltstart vom Home-Bildschirm im
+  Flugmodus **und** Update einer bereits installierten Vorgängerversion (v1 → v2).
   - Fokus-Darstellung auf älteren iOS-Versionen prüfen (`:focus-visible` erst ab Safari 15.4).
 
 ## Bekannte Probleme
@@ -54,4 +73,9 @@ Dann `http://localhost:8123/public/` (App) und `http://localhost:8123/tests/test
   nicht mit der Menge (bei sehr großen Mengen ggf. unpassend).
 - Auf einem echten iPhone nicht getestet: VoiceOver-Ansagen, Wisch-/Pfeilnavigation
   in der Essig-Auswahl, Bildschirmtastatur, Safe Area.
-- `favicon.ico` fehlt (404 in der Konsole) – kommt mit dem Icon in Phase 2b.
+- Der lokale Ruby-Server liefert `manifest.webmanifest` als `application/octet-stream`;
+  GitHub Pages liefert den richtigen Typ. Lokal unkritisch.
+- Beim lokalen Entwickeln liefert der registrierte Service Worker Dateien aus dem
+  Cache: nach Code-Änderungen Cache-Version erhöhen (Regel in AGENTS.md), sonst sieht
+  man im Browser und im Test-Iframe alten Stand.
+- Kein Install-Banner auf iOS: Installation dort über Teilen → „Zum Home-Bildschirm“.

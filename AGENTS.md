@@ -24,6 +24,17 @@ Projekt: **Reisrechner** – mobile Web-App. Spezifikation: [`docs/SPEC.md`](doc
 - `tests/` – Testseite `tests.html` mit allen Testfällen aus SPEC g) (wird nicht veröffentlicht).
   Muss nach jeder Änderung an Daten oder Logik vollständig grün sein.
 
+## PWA und Cache-Version
+
+- **Jede Änderung an einer App-Datei in `public/` erhöht die Cache-Version**
+  in `public/sw.js` (`CACHE_VERSION`: `reisrechner-v1` → `reisrechner-v2` …).
+  Sonst liefert der Service Worker auf installierten Geräten weiter die alte Version aus.
+- Neue App-Dateien müssen in `APP_DATEIEN` in `public/sw.js` eingetragen werden.
+- **Nur relative Pfade** (`./`, `icons/…`), nie mit `/` beginnend: Die App läuft
+  später unter `<nutzer>.github.io/reis-rechner/`, nicht im Domain-Root.
+- Beim lokalen Entwickeln kann der Service Worker alte Dateien liefern:
+  Cache-Version erhöhen oder in den Entwicklertools „Update on reload“ nutzen.
+
 ## Rollen
 
 - **Claude Code baut.**

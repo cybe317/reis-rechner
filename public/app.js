@@ -191,3 +191,10 @@ function starte() {
 }
 
 starte();
+
+// Offlinefähigkeit (Phase 2b): Service Worker mit relativem Pfad registrieren.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {
+    // Ohne Service Worker (z. B. per file://) läuft die App normal weiter, nur nicht offline.
+  });
+}
